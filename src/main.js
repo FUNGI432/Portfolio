@@ -245,7 +245,7 @@ $("#ink").addEventListener("webglcontextrestored", () => location.reload());
 root.classList.toggle("gl", !!ink);
 root.classList.add("live"); lenis?.stop(); build();
 gsap.ticker.add(gather);
-await Promise.allSettled(FONTS.map((f) => document.fonts.load(f).finally(step)));
+await Promise.race([Promise.allSettled(FONTS.map((f) => document.fonts.load(f).finally(step))), new Promise((r) => setTimeout(r, 6000))]); // a stalled font must not hold the page
 build();                                                        // again, now that the real letters have arrived
 if (ink) lettering(0);
 try { await buildShapes(shapes, N, step); } catch (e) { console.error("Ink is off, showing plain type instead.", e); ink = null; root.classList.remove("gl"); }

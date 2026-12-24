@@ -163,3 +163,14 @@ html:not(.gl) .fin.b { display: none; }
   .cols > div:nth-child(1), .cols > div:nth-child(3) { grid-column: 1 / -1; } .cols > div:nth-child(2) { grid-column: 1; } .cols .me { grid-column: 2; grid-row: 2; width: 100px; }
 }
 @media (max-width: 760px) and (max-height: 720px) { :root { --top: 43svh; } .fig:not(.f-hub, .f-idx, .f-drop, .f-fin, .f-cookie) { height: 31svh !important; } #antic .fig { height: 17svh !important; } #rating .val { top: 24.5svh !important; } .crumb { display: none; } .cta { top: 22svh; } .f-cookie { left: 58vw; right: 14vw; top: 30svh; height: 11svh; } .copy { font-size: 15px !important; } }
+/* very narrow phones: the intro wraps to one more line */
+@media (max-width: 340px) { .ink.hero { bottom: 228px; } }
+/* a phone held sideways: small type on top, a shorter title under it */
+@media (min-width: 761px) and (max-height: 500px) {
+  section, section.long { --fs: min(26vh, 14vw); } .hero { bottom: 30px; font-size: 23vh; } .low, .ink .name { bottom: 24px; } .low ~ .unit, .ink:has(.val) ~ .unit { bottom: calc(var(--fs) * .8 + 30px); font-size: 17px; }
+  .copy, #top .copy { width: 37vw; font-size: 13px; line-height: 1.25; } .copy h3 { font-size: 16px; margin-bottom: 3px; } .copy.tl { top: 54px; } .copy.br { width: 30vw; } .lead { font-size: 18px; }
+  .copy p + p, .copy .btn, #top .btn { margin-top: 8px; } .copy .btn { font-size: 13px; padding: 6px 14px 7px; } .score { font-size: 15px; } .score .small { font-size: 12px; }
+  #antic .copy { width: 40vw; } #quant { margin: 25px 0 0; width: 100%; } #quant legend { top: -18px; font-size: 11px; } #quant label { padding: 4px 0 5px; font-size: 13px; }
+  .hire { top: 50px; font-size: 20vh; } .cta { top: 124px; } .cta .btn { font-size: 14px; padding: 6px 14px 7px; } .f-cookie { width: 34vh; height: 34vh; } .crumb { width: 34vh; top: 45vh; font-size: 10px; }
+  .cols { bottom: 14px; gap: 28px; grid-template-columns: 1fr 1fr 1.3fr 100px; font-size: 12px; } .cols h3 { font-size: 15px; margin-bottom: 4px; } .cols li { padding: 3px 0 4px; border-width: 1px; }
+}
