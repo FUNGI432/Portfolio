@@ -38,7 +38,6 @@ section:first-child { visibility: visible; }
 .hero { left: calc(var(--gut) - 4px); bottom: 58px; font-size: min(29vh, 15vw); line-height: .84; }
 section { --fs: min(44vh, 19.5vw); } section.long { --fs: min(36vh, 14.6vw); }
 .num { font-size: var(--fs); }
-.mid { left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: min(46vh, 22vw); }
 .low { left: calc(var(--gut) - 4px); bottom: 40px; }
 .posters { left: calc(var(--gut) - 4px); bottom: 36px; font-size: min(25vh, 12vw); }
 .fin { left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: min(46vh, 19vw); }
@@ -53,7 +52,6 @@ html:not(.gl) .fin.b { display: none; }
 .copy p + p, .copy .btn { margin-top: 14px; }
 .lead { font-size: 26px; line-height: 1.15; font-weight: 600; letter-spacing: -.015em; text-wrap: balance; }
 .copy.tl { left: var(--gut); top: 96px; }
-.copy.tr { right: calc(var(--gut) + 40px); top: 96px; }
 .copy.bl { left: var(--gut); bottom: 34px; }
 .copy.br { right: calc(var(--gut) + 40px); bottom: 34px; }
 #top .copy { width: min(400px, 32vw); }
@@ -73,7 +71,6 @@ html:not(.gl) .fin.b { display: none; }
 .fig { position: absolute; }
 .f-hero { left: 42vw; right: 74px; top: 11vh; height: 68vh; }
 .f-mark { left: 42vw; width: 40vw; top: 9vh; height: 54vh; }
-.f-mid { left: 50%; top: 50%; width: min(46vw, 82vh); height: 80vh; transform: translate(-50%, -50%); }
 .f-wide { left: 25vw; right: 74px; top: 11vh; height: 52vh; }
 .f-right { right: 9vw; top: 10vh; width: 40vw; height: 80vh; }
 .f-right.wide { right: 74px; width: 46vw; height: 48vh; } .f-right.star { right: 12vw; width: 38vw; height: 74vh; }

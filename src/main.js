@@ -57,14 +57,14 @@ function lettering(i) {
 function build() {
   W = innerWidth; H = innerHeight;
   ctx?.revert();
-  $("#track").style.height = `${(TOTAL + 1) * 100}vh`;
+  $("#track").style.height = `${(TOTAL + 1) * H}px`; // px, not vh: on phones 100vh is taller than what is visible, and words and ink would drift apart
   scenes.forEach((s) => { const r = s.fig.getBoundingClientRect(); s.box = [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height]; s.dirty = true; });
   if (ink) { ink.resize(W, H); if (human) { ink.free(human); human = null; } quant.tex.forEach((t) => t && ink.free(t)); quant.tex = []; }
   ctx = gsap.context(timeline);
 }
 
 function timeline() {
-  tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: "#track", start: 0, end: "bottom bottom", scrub: true } });
+  tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: "#track", start: 0, end: TOTAL * H, scrub: true } });
   const wet = REDUCED ? "none" : "blur(9px)";
   scenes.forEach((s, i) => {
     const parts = $$(".copy, .unit, .score, .shot, .cap, .cols, .crumb, .cta, .idx, .time, .tline, .wheel", s.el);
@@ -149,7 +149,7 @@ function frame(time, delta) {
 
   mouse.e *= 0.94;
   const navY = H / 2 - ((scenes.length - 1) * 20) / 2, p = navY + (k + gsap.parseEase("power2.inOut")(f)) * 20;
-  tail += (p - tail) * 0.12;
+  tail = tail ? tail + (p - tail) * 0.12 : p;
   const next = Math.min(k + 1, scenes.length - 1);
   let a = body(shapeOf(k), k, t), b = body(shapeOf(next), next, t), m = clamp(0, 1, (f - 0.05) / 0.9), lerp = -1, A = lettering(k), B = f > 0 ? lettering(next) : ink.none;
   if (k === QUANT && f === 0 && state.q < 1) { a = body(`wave${quant.from}`, k, t); b = body(`wave${quant.to}`, k, t); m = state.q * 0.999; A = quantType(quant.from); B = quantType(quant.to); lerp = state.q; }
@@ -218,10 +218,13 @@ addEventListener("resize", () => { // shortcut: small height changes (a phone's 
 });
 
 // ---- start --------------------------------------------------------------------------------------------------------------
-await Promise.all(['italic 600 100px "Barlow"', '500 16px "Barlow"', '600 16px "Barlow"', '500 12px "Spline Sans Mono"'].map((f) => document.fonts.load(f)));
+await Promise.allSettled(['italic 600 100px "Barlow"', '500 16px "Barlow"', '600 16px "Barlow"', '500 12px "Spline Sans Mono"'].map((f) => document.fonts.load(f)));
 const N = SMALL ? 6000 : 9000;
 try { shapes = await buildShapes(N); ink = createInk($("#ink"), shapes, N); } catch (e) { console.error("Ink is off, showing plain type instead.", e); }
 document.documentElement.classList.toggle("gl", !!ink);
+// phones may drop the graphics context in the background: show plain type, then start over once it is back
+$("#ink").addEventListener("webglcontextlost", (e) => { e.preventDefault(); ink = null; document.documentElement.classList.remove("gl"); });
+$("#ink").addEventListener("webglcontextrestored", () => location.reload());
 build();
 gsap.ticker.add(frame);
 if (REDUCED) Object.assign(state, { intro: 1, flood: 1 });
