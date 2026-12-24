@@ -1,28 +1,186 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FUNGI432</title>
-    <meta name="description" content="Aman Gangwar | FUNGI432 - High-performance 3D web architect and creative operative. President at Fullstack Club, specialized in $O(n)$ UI efficiency." />
-    
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://portfolio-fungi432.vercel.app/" />
-    <meta property="og:title" content="FUNGI432 | Aman Gangwar" />
-    <meta property="og:description" content="High-performance 3D web architect and creative operative. President at Fullstack Club, specialized in $O(n)$ UI efficiency." />
-    <meta property="og:image" content="/me.png" />
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aman Gangwar: design, frontend and backend</title>
+<meta name="description" content="Portfolio of Aman Gangwar (Fungi432): web experiences, backend, frontend, fast interfaces and small-model research.">
+<meta name="theme-color" content="#c6ff00">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Aman Gangwar, Fungi432">
+<meta property="og:description" content="Web experiences, backend, frontend, fast interfaces and small-model research.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<canvas id="ink" aria-hidden="true"></canvas>
 
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://portfolio-fungi432.vercel.app/" />
-    <meta property="twitter:title" content="FUNGI432 | Aman Gangwar" />
-    <meta property="twitter:description" content="High-performance 3D web architect and creative operative. President at Fullstack Club, specialized in $O(n)$ UI efficiency." />
-    <meta property="twitter:image" content="/me.png" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<div id="stage">
+  <header id="head">
+    <a href="#top" data-go="0">Fungi432</a>
+    <span id="where" aria-live="polite">Overview</span>
+    <nav aria-label="Main">
+      <a href="#work" data-go="1">Work</a>
+      <a href="#index" data-go="9">Index</a>
+      <a href="#contact" data-go="12">Contact</a>
+    </nav>
+  </header>
+  <nav id="dots" aria-label="Scenes"></nav>
+
+  <main>
+  <section id="top" data-name="Overview" data-shape="logo" data-hold="0.35">
+    <h1 class="ink hero"><span class="ln">Aman</span><span class="ln">Gangwar</span></h1>
+    <div class="copy tl"><p class="lead">I design and build web experiences: backend, frontend and fast interfaces.</p>
+      <a class="btn solid" href="#contact" data-go="12">Contact me</a></div>
+    <figure class="fig f-hero"></figure>
+  </section>
+
+  <section id="work" data-name="Work: Revorra" data-shape="revorra" data-hold="0.8">
+    <h2 class="ink num low"><span class="ln">Revorra</span></h2>
+    <p class="unit">where I work now, since August 2026</p>
+    <div class="copy tl"><h3>Software Development Engineer Intern</h3><p>Revorra automates invoicing and receivables for finance teams. I build features end to end: the interface in React and TypeScript, the API in FastAPI and PostgreSQL, and the tests that keep both honest.</p>
+      <a class="btn" href="https://revorra.com" target="_blank" rel="noopener">Visit Revorra</a></div>
+    <figure class="fig f-right"></figure>
+  </section>
+
+  <section id="antic" data-name="Research: ANTIC 2026" data-shape="wave0" data-hold="1.2">
+    <h2 class="ink" id="ppl"><span class="ln name">ANTIC</span><span class="ln val" aria-hidden="true">+0%</span></h2>
+    <p class="unit">my research paper, live at ANTIC 2026</p>
+    <div class="copy tl"><h3>Does shrinking a language model hurt it?</h3><p>It depends on the model family. That is the finding of my paper, presented at IIIT Lucknow on 22 December 2026. I trained three small models 36 times on one 6 GB laptop GPU, rounding their weights, their activations, or both to 8 bits. The same recipe cost one model 4% and the other two over 100%.</p>
+      <fieldset id="quant"><legend>Rounded to 8 bits</legend>
+        <label><input type="radio" name="q" checked><span>Nothing</span></label>
+        <label><input type="radio" name="q"><span>Weights</span></label>
+        <label><input type="radio" name="q"><span>Activations</span></label>
+        <label><input type="radio" name="q"><span>Both</span></label><b></b>
+      </fieldset>
+      <a class="btn" href="https://github.com/FUNGI432/Quantisationresearch" target="_blank" rel="noopener">See the research</a></div>
+    <figure class="fig f-right wide"></figure>
+    <div class="score"><p>Pythia-410M got this much worse</p><p class="small">OPT-350M <b>+0%</b> and Qwen2.5-0.5B <b>+0%</b>, by perplexity</p></div>
+  </section>
+
+  <section data-name="Work: TitanTech" data-shape="planet" data-hold="0.8" class="long">
+    <h2 class="ink num low"><span class="ln">TitanTech</span></h2>
+    <p class="unit">wealth management, designed and built</p>
+    <div class="copy tl"><h3>TitanTech Investments</h3><p>I designed the site and client dashboard for a wealth and crypto investment firm, plus its 3D logo and print work. Sixty days of design, then a seven-day build by a team of three.</p><p>Engagement rose 30% in the three months after launch.</p>
+      <a class="btn" href="https://testoftitan.vercel.app/" target="_blank" rel="noopener">Visit TitanTech</a></div>
+    <a class="shot" href="https://testoftitan.vercel.app/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/shots/titantech.webp" alt="" width="1200" height="675"></a>
+    <figure class="fig f-mark"></figure>
+  </section>
+
+  <section data-name="Work: Jesko showroom" data-shape="car" data-hold="0.7">
+    <h2 class="ink num low"><span class="ln">Jesko</span></h2>
+    <p class="unit">a 3D car showroom in the browser</p>
+    <div class="copy br"><h3>Jesko showroom</h3><p>A turning Koenigsegg built with React Three Fiber and custom post-processing. It opened my last portfolio. Here the same model is poured in ink.</p>
+      <a class="btn" href="https://github.com/FUNGI432/Portfolio" target="_blank" rel="noopener">View the code</a></div>
+    <figure class="fig f-wide"></figure>
+  </section>
+
+  <section data-name="Work: Senera" data-shape="rings" data-hold="0.7">
+    <h2 class="ink num low"><span class="ln">Senera</span></h2>
+    <p class="unit">a landing page for an answer engine</p>
+    <div class="copy tl"><h3>An answer engine, explained in one page</h3><p>A competitor to Perplexity and Comet. The page had to make its deterministic action blocks clear at a glance, and stay fast.</p></div>
+    <div class="shot"><img src="/shots/senera.webp" alt="Senera landing page with its wireframe sphere logo" width="1200" height="643"></div>
+    <figure class="fig f-mark"></figure>
+  </section>
+
+  <section data-name="Work: LYGHT" data-shape="bulb" data-hold="0.7">
+    <h2 class="ink num low"><span class="ln">LYGHT</span></h2>
+    <p class="unit">83% smaller: 5.8 MB, down from 34.9 MB</p>
+    <div class="copy tl"><h3>A lighter app for LED strips</h3><p>I reverse-engineered the Bluetooth protocol behind an LED strip app and wrote a lighter native Android replacement in Kotlin. All 241 built-in effects are still there.</p>
+      <a class="btn" href="https://github.com/FUNGI432/lyght" target="_blank" rel="noopener">View the code</a></div>
+    <figure class="fig f-right"></figure>
+  </section>
+
+  <section data-name="Visual work" data-shape="logo" data-hold="3">
+    <h2 class="ink num posters"><span class="ln">Posters</span></h2>
+    <div class="wheel" id="wheel"></div>
+    <div class="copy br"><p>Fan art, event branding for Infuturum 3.0 at Bennett University, and a campaign for nexCRAFT.</p>
+      <a class="btn" href="https://drive.google.com/drive/folders/10XaL9UDlKPBt4lRQW3HagFD9ctXxDvi3?usp=sharing" target="_blank" rel="noopener">Open the full archive</a></div>
+    <figure class="fig f-hub"></figure>
+  </section>
+
+  <section class="long" data-name="CodeChef" data-shape="star" data-hold="0.8">
+    <h2 class="ink" id="rating"><span class="ln name">CodeChef</span><span class="ln val">2217</span></h2>
+    <p class="unit">my competitive programming rating</p>
+    <div class="copy tl"><h3>Six stars, Division 1</h3><p>2217 is my current CodeChef rating and my best so far. I compete there as fungi432.</p>
+      <a class="btn" href="https://www.codechef.com/users/fungi432" target="_blank" rel="noopener">See my CodeChef profile</a></div>
+    <figure class="fig f-right star"></figure>
+  </section>
+
+  <section id="index" data-name="Index" data-shape="mushroom" data-hold="2.6">
+    <h2 class="sr">Projects and stack</h2>
+    <p class="cap c-l">Projects</p><p class="cap c-r">Stack</p>
+    <div class="idx"><ul class="l">
+      <li><a href="https://revorra.com" target="_blank" rel="noopener">Revorra</a></li>
+      <li><a href="https://testoftitan.vercel.app/" target="_blank" rel="noopener">TitanTech</a></li>
+      <li><a href="https://github.com/FUNGI432/lyght" target="_blank" rel="noopener">LYGHT</a></li>
+      <li><a href="https://github.com/FUNGI432/Quantisationresearch" target="_blank" rel="noopener">ANTIC paper</a></li>
+      <li><a href="https://github.com/FUNGI432/Portfolio" target="_blank" rel="noopener">Jesko showroom</a></li>
+      <li><a href="https://poshan-five.vercel.app" target="_blank" rel="noopener">Poshan</a></li>
+      <li><a href="https://mb-tradelink.vercel.app" target="_blank" rel="noopener">MB TradeLink</a></li>
+      <li><a href="https://thestoriteler.vercel.app" target="_blank" rel="noopener">The Stori Teler</a></li>
+      <li><a href="https://s-suniform.vercel.app" target="_blank" rel="noopener">SS Uniforms</a></li>
+      <li><a href="https://github.com/FUNGI432/carnav" target="_blank" rel="noopener">Carnav</a></li>
+      <li><a href="https://agency3dtext.vercel.app" target="_blank" rel="noopener">Agency 3D logo</a></li>
+      <li><a href="https://corporate-cruise.vercel.app" target="_blank" rel="noopener">Corporate Cruise</a></li>
+      <li>Senera</li>
+    </ul><ul class="r">
+      <li>React</li><li>TypeScript</li><li>Three.js</li><li>GLSL</li><li>GSAP</li><li>Next.js</li><li>Tailwind CSS</li><li>Python</li><li>PyTorch</li><li>FastAPI</li><li>PostgreSQL</li><li>Kotlin</li><li>Figma</li>
+    </ul></div>
+    <figure class="fig f-idx"></figure>
+  </section>
+
+  <section data-name="Timeline" data-shape="drop" data-hold="4">
+    <h2 class="cap c-l">Timeline</h2>
+    <ol class="time" id="time">
+      <li><time>2023</time><b>Bennett</b><span>B.Tech in Computer Science, until 2027</span></li>
+      <li><time>2024</time><b>VET Pharma</b><span>Design intern, product packaging</span></li>
+      <li><time>Apr to May 2024</time><b>TitanTech</b><span>Freelance designer</span></li>
+      <li><time>2024 to 2025</time><b>NexCraft</b><span>Design intern, client interfaces in Figma</span></li>
+      <li><time>2024 to 2025</time><b>Fullstack Club</b><span>President, over 200 active students</span></li>
+      <li><time>2024 to 2025</time><b>Zenevia, ACM</b><span>Design head for the university’s tech festival</span></li>
+      <li><time>2024 to May 2026</time><b>Rovo</b><span>UI/UX head, over 1,500 founders onboarded</span></li>
+      <li><time>Aug 2026 to now</time><b>Revorra</b><span>Software Development Engineer Intern</span></li>
+      <li><time>22 Dec 2026</time><b>ANTIC</b><span>Presented my paper at IIIT Lucknow</span></li>
+      <li><time>Next</time><b>Your team?</b><span>I’m looking for work</span></li>
+    </ol>
+    <i class="tline" id="tline"></i>
+    <figure class="fig f-drop"></figure>
+  </section>
+
+  <section data-name="About" data-shape="drop" data-hold="1.5">
+    <h2 class="ink num fin a"><span class="ln">Fungi432</span></h2>
+    <p class="ink num fin b" id="human"><span class="ln">Aman</span><span class="ln">Gangwar</span></p>
+    <div class="copy bl"><p>I study computer science at Bennett University, where I led the Fullstack Club as president and design for ACM.</p></div>
+    <div class="copy br"><p>As head of UI/UX at Rovo I helped bring in over 1,500 startup founders. Now I build product at Revorra.</p></div>
+    <figure class="fig f-fin"></figure>
+  </section>
+
+  <section id="contact" data-name="Contact" data-shape="cookie" data-hold="0.3">
+    <h2 class="ink num hire"><span class="ln">Hire me</span></h2>
+    <figure class="fig f-cookie"></figure>
+    <div class="cta"><a class="btn solid" href="mailto:amangangwar432@gmail.com">Email me</a><a class="btn" href="https://wa.me/919650289104" target="_blank" rel="noopener">Message on WhatsApp</a></div>
+    <p class="crumb">You came this far, so you get a cookie. Wait, who took a bite?</p>
+    <div class="cols">
+      <div><h3>Contact</h3><ul>
+        <li><a href="mailto:amangangwar432@gmail.com">amangangwar432@gmail.com</a></li>
+        <li><a href="https://wa.me/919650289104" target="_blank" rel="noopener">WhatsApp</a></li>
+        <li><a href="https://www.linkedin.com/in/aman-gangwar-300822292/" target="_blank" rel="noopener">LinkedIn</a></li></ul></div>
+      <div><h3>Elsewhere</h3><ul>
+        <li><a href="https://github.com/FUNGI432" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="https://www.instagram.com/fungi_432/" target="_blank" rel="noopener">Instagram</a></li>
+        <li><a href="https://x.com/FUNGI432" target="_blank" rel="noopener">X</a></li>
+        <li><a href="https://discord.com/users/509336826071351306" target="_blank" rel="noopener">Discord</a></li></ul></div>
+      <div><h3>Credits</h3><ul>
+        <li><a href="https://plastichuman.org/" target="_blank" rel="noopener">Inspired by Plastic Human, Bohdan Ratiiev</a></li>
+        <li><a href="https://sketchfab.com/3d-models/koenigsegg-jesko-absolut-1de33d09e06d4663b0107598213388d6" target="_blank" rel="noopener">Jesko model by GT Cars, CC BY 4.0</a></li>
+        <li>Barlow and Spline Sans Mono, OFL</li></ul></div>
+      <div class="me"><img src="/shots/aman.webp" alt="Aman Gangwar, smiling with arms crossed" width="640" height="640"></div>
+    </div>
+  </section>
+  </main>
+</div>
+<div id="track" aria-hidden="true"></div>
+<script type="module" src="/src/main.js"></script>
+</body>
 </html>

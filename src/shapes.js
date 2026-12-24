@@ -1,0 +1,172 @@
+// Every object on the site is a cloud of points: x, y, z, weight. A negative weight carves a hole in the ink.
+// Each builder returns { d, w, h, r }: the points, the half extents it should be fitted by, and the splat radius (shape units).
+
+const TAU = Math.PI * 2;
+const R = Math.random;
+// a point in a round body of radius q, spread so that its outline is as dense as its middle
+const round = (q) => { const a = R() * TAU, s = Math.sqrt(1 - R() ** 2) * q; return [Math.cos(a) * s, Math.sin(a) * s]; };
+const ball = () => { // uniform point in the unit sphere
+  for (;;) { const p = [R() * 2 - 1, R() * 2 - 1, R() * 2 - 1]; if (p[0] ** 2 + p[1] ** 2 + p[2] ** 2 <= 1) return p; }
+};
+function cloud(n, fn, w, h, r) {
+  const d = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) { const p = fn(i / n, i); d[i * 4] = p[0]; d[i * 4 + 1] = p[1]; d[i * 4 + 2] = p[2]; d[i * 4 + 3] = p[3] ?? 1; }
+  return { d, w, h, r };
+}
+
+// The Fungi mark, straight from the brand repo (fungi-brand/fungi_color.html)
+export const LOGO_THIN = ["M187.5 433V676M168 451.5H270M187.5 553H255", "M831 510V490A38.5 38 0 0 0 754 490V620A38.5 38 0 0 0 831 620V560H795M892.5 433V676"];
+export const LOGO_BOLD = "M316 307V470A95.5 125 0 0 0 507 470M507 307V780M507 640V620A88 100 0 0 1 683 620V780";
+
+function logo(n) {
+  const c = document.createElement("canvas"); c.width = c.height = 1080;
+  const x = c.getContext("2d", { willReadFrequently: true });
+  x.transform(1, 0, Math.tan((-16 * Math.PI) / 180), 1, 540 * Math.tan((16 * Math.PI) / 180), 0); // skewX(-16) about the centre
+  x.lineJoin = "round";
+  x.lineWidth = 39; LOGO_THIN.forEach((p) => x.stroke(new Path2D(p)));
+  x.lineWidth = 54; x.stroke(new Path2D(LOGO_BOLD));
+  const a = x.getImageData(0, 0, 1080, 1080).data, on = [];
+  for (let i = 3; i < a.length; i += 4) if (a[i] > 128) on.push(i >> 2);
+  return cloud(n, () => {
+    const i = on[(R() * on.length) | 0];
+    return [((i % 1080) - 540) / 420, (543 - ((i / 1080) | 0)) / 420, (R() - 0.5) * 0.12];
+  }, 1, 0.58, 0.046);
+}
+
+// Revorra's public mark: the white lettering of the logo file becomes the ink
+async function revorra(n) {
+  const img = new Image(); img.src = "/revorra-mark.svg"; await img.decode();
+  const c = document.createElement("canvas"); c.width = c.height = 1000;
+  const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, 1000, 1000);
+  const a = x.getImageData(0, 0, 1000, 1000).data, on = [];
+  for (let i = 0; i < a.length; i += 4) if (a[i + 2] > 128 && a[i + 3] > 128) on.push(i >> 2); // white has blue in it, the orange tile hardly any
+  return cloud(n, () => {
+    const i = on[(R() * on.length) | 0];
+    return [((i % 1000) - 490) / 355, (500 - ((i / 1000) | 0)) / 355, (R() - 0.5) * 0.1];
+  }, 1, 0.9, 0.04);
+}
+
+// TitanTech's own hero: a banded planet with an orbit and small moons
+function planet(n) {
+  return cloud(n, (u) => {
+    if (u < 0.74) {
+      for (;;) {
+        const y = R() * 1.36 - 0.68, q = Math.sqrt(0.4624 - y * y);
+        if (R() > q / 0.68 || (y < 0 && (-y / 0.23) % 1 < 0.46)) continue;
+        const [x, z] = round(q); return [x, y, z];
+      }
+    }
+    if (u < 0.95) { const a = R() * TAU, r = 1.06 + (R() - 0.5) * 0.04; return [Math.cos(a) * r, (R() - 0.5) * 0.03, Math.sin(a) * r]; }
+    const k = (R() * 3) | 0, a = [0.5, 2.5, 4.4][k], r = 1.06, p = ball();
+    return [Math.cos(a) * r + p[0] * 0.075, p[1] * 0.075, Math.sin(a) * r + p[2] * 0.075];
+  }, 1.1, 0.68, 0.05);
+}
+
+// Senera's mark: a sphere drawn with a few great circles
+function rings(n) {
+  const T = [[0, 0], [0, Math.PI / 2], [1.1, 0.5], [-1.1, 0.5], [1.45, -0.3]];
+  return cloud(n, (u, i) => {
+    const [tx, ty] = T[i % T.length], a = R() * TAU, r = 1 + (R() - 0.5) * 0.09;
+    let x = Math.cos(a) * r, y = Math.sin(a) * r, z = (R() - 0.5) * 0.09;
+    [y, z] = [y * Math.cos(tx) - z * Math.sin(tx), y * Math.sin(tx) + z * Math.cos(tx)];
+    [x, z] = [x * Math.cos(ty) + z * Math.sin(ty), -x * Math.sin(ty) + z * Math.cos(ty)];
+    return [x, y, z];
+  }, 1.05, 1.05, 0.062);
+}
+
+// solid of revolution from a radius profile r(y), y in -1..1
+const lathe = (n, prof, w, r, extra) => cloud(n, (u, i) => {
+  const e = extra?.(u, i); if (e) return e;
+  for (;;) { const y = R() * 2 - 1, q = prof(y); if (R() < q / w) { const [x, z] = round(q); return [x, y, z]; } }
+}, w, 1, r);
+
+const bulb = (n) => lathe(n, (y) => {
+  if (y > -0.35) { const t = (y - 0.36) / 0.64; const s = 0.64 * Math.sqrt(Math.max(0, 1 - t * t)); return y < 0.1 ? Math.max(s, 0.3) : s; }
+  if (y > -0.42) return 0.3;
+  if (y > -0.88) return ((y + 0.9) / 0.155) % 1 < 0.28 ? 0 : 0.27; // screw thread
+  return 0.13;
+}, 0.66, 0.05, (u) => {
+  if (u > 0.05) return null; // the filament, carved out
+  const t = R() * 2 - 1;
+  return [t * 0.3, 0.2 + Math.abs(((t * 1.5 + 9) % 1) - 0.5) * 0.62, (R() - 0.5) * 0.05, -1.7];
+});
+
+const mushroom = (n) => lathe(n, (y) => {
+  if (y > 0.02) return 0.98 * Math.sqrt(Math.max(0, 1 - ((y - 0.02) / 0.98) ** 2.2));
+  if (y > -0.09) return 0.88;
+  return 0.25 + 0.1 * Math.max(0, -y - 0.45) ** 1.2 * 2;
+}, 0.98, 0.055, (u) => {
+  if (u > 0.13) return null; // cap spots
+  const s = [[-0.45, 0.35, 0.13], [0.08, 0.62, 0.17], [0.52, 0.3, 0.11], [-0.08, 0.2, 0.08], [0.32, 0.72, 0.06]][(R() * 5) | 0];
+  const a = R() * TAU, q = Math.sqrt(R()) * s[2];
+  return [s[0] + Math.cos(a) * q, s[1] + Math.sin(a) * q, (R() - 0.5) * 0.1, -1.8];
+});
+
+// one signal at four precisions: levels = steps in height, cols = steps in time (0 = smooth)
+const wave = (levels, cols) => (n) => cloud(n, () => {
+  for (;;) {
+    const x = R() * 2 - 1, y = R();
+    const xs = cols ? (Math.floor(((x + 1) / 2) * cols) + 0.5) / cols * 2 - 1 : x;
+    let v = 0.5 + 0.3 * Math.sin(xs * 4.2 + 0.6) + 0.17 * Math.sin(xs * 9.5);
+    if (levels) v = Math.max(1, Math.round(v * levels)) / levels;
+    if (y < v) return [x, y * 1.15 - 0.58, (R() - 0.5) * 0.3];
+  }
+}, 1, 0.6, 0.048);
+
+const star = (n) => cloud(n, () => {
+  for (;;) {
+    const x = R() * 2 - 1, y = R() * 2 - 1, r = Math.hypot(x, y), a = Math.atan2(x, y);
+    const t = Math.abs((((a / TAU) * 5 + 10) % 1) - 0.5) * 2; // 1 at a tip, 0 in a notch
+    const inner = 0.45, k = (1 - t) * (Math.PI / 5);
+    const edge = (inner * Math.sin(Math.PI / 5)) / (inner * Math.sin(Math.PI / 5 - k) + Math.sin(k));
+    if (r < edge) return [x, y, (R() - 0.5) * 0.34 * (1 - r / edge * 0.7)];
+  }
+}, 1, 1, 0.062);
+
+const drop = (n) => cloud(n, () => { for (;;) { const y = R() * 2 - 1, q = Math.sqrt(1 - y * y); if (R() < q) { const [x, z] = round(q); return [x, y, z]; } } }, 1, 1, 0.075);
+
+// the old footer's cookie, bite included
+const cookie = (n) => {
+  const chips = [[-0.42, 0.38, 0.13], [0.12, 0.1, 0.12], [-0.5, -0.25, 0.1], [-0.05, -0.52, 0.14], [0.45, -0.42, 0.1], [-0.02, 0.62, 0.09], [-0.22, 0.02, 0.07]];
+  return cloud(n, (u) => {
+    if (u < 0.16) { const c = chips[(R() * chips.length) | 0], a = R() * TAU, q = Math.sqrt(R()) * c[2]; return [c[0] + Math.cos(a) * q, c[1] + Math.sin(a) * q, (R() - 0.5) * 0.1, -1.7]; }
+    for (;;) {
+      const a = R() * TAU, r = Math.sqrt(R()), x = Math.cos(a) * r, y = Math.sin(a) * r;
+      if ([[0.86, 0.62, 0.36], [0.52, 0.9, 0.28], [1.0, 0.18, 0.26]].every((b) => Math.hypot(x - b[0], y - b[1]) > b[2])) return [x, y, (R() - 0.5) * 0.22];
+    }
+  }, 1, 1, 0.06);
+};
+
+async function car(n) {
+  const q = new Int16Array(await (await fetch("/car.bin")).arrayBuffer()), m = q.length / 4;
+  return cloud(n, (u, i) => {
+    const j = (n >= m ? i % m : Math.floor((i * m) / n)) * 4;
+    return [q[j] / 2e4, q[j + 1] / 2e4, q[j + 2] / 4e4, q[j + 3] > 0 ? 1 : -1];
+  }, 1.02, 0.36, 0.03);
+}
+
+// weight every point so the ink of any shape is equally dense: 1 = a typical point inside it
+function normalise(s) {
+  const { d, r } = s, n = d.length / 4, dens = [];
+  for (let k = 0; k < 240; k++) {
+    const i = ((R() * n) | 0) * 4; if (d[i + 3] < 0) continue;
+    let f = 0;
+    for (let j = 0; j < d.length; j += 4) {
+      if (d[j + 3] < 0) continue;
+      const q = 1 - ((d[j] - d[i]) ** 2 + (d[j + 1] - d[i + 1]) ** 2) / (r * r);
+      if (q > 0) f += q * q;
+    }
+    dens.push(f);
+  }
+  const med = dens.sort((a, b) => a - b)[dens.length >> 1];
+  for (let j = 3; j < d.length; j += 4) d[j] /= med;
+  return s;
+}
+
+const BUILD = { logo, revorra, planet, car, rings, bulb, wave0: wave(0, 0), wave1: wave(14, 0), wave2: wave(7, 14), wave3: wave(5, 9), star, drop, mushroom, cookie };
+
+export async function buildShapes(n) {
+  const out = {};
+  for (const k in BUILD) out[k] = normalise(await BUILD[k](n));
+  return out;
+}
