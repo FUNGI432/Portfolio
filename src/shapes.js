@@ -18,12 +18,12 @@ function cloud(n, fn, w, h, r) {
 export const LOGO_THIN = ["M187.5 433V676M168 451.5H270M187.5 553H255", "M831 510V490A38.5 38 0 0 0 754 490V620A38.5 38 0 0 0 831 620V560H795M892.5 433V676"];
 export const LOGO_BOLD = "M316 307V470A95.5 125 0 0 0 507 470M507 307V780M507 640V620A88 100 0 0 1 683 620V780";
 
-function logo(n) {
+const mark = (thin) => function logo(n) {
   const c = document.createElement("canvas"); c.width = c.height = 1080;
   const x = c.getContext("2d", { willReadFrequently: true });
   x.transform(1, 0, Math.tan((-16 * Math.PI) / 180), 1, 540 * Math.tan((16 * Math.PI) / 180), 0); // skewX(-16) about the centre
   x.lineJoin = "round";
-  x.lineWidth = 39; LOGO_THIN.forEach((p) => x.stroke(new Path2D(p)));
+  if (thin) x.lineWidth = 39, LOGO_THIN.forEach((p) => x.stroke(new Path2D(p)));
   x.lineWidth = 54; x.stroke(new Path2D(LOGO_BOLD));
   const a = x.getImageData(0, 0, 1080, 1080).data, on = [];
   for (let i = 3; i < a.length; i += 4) if (a[i] > 128) on.push(i >> 2);
@@ -31,7 +31,7 @@ function logo(n) {
     const i = on[(R() * on.length) | 0];
     return [((i % 1080) - 540) / 420, (543 - ((i / 1080) | 0)) / 420, (R() - 0.5) * 0.12];
   }, 1, 0.58, 0.046);
-}
+};
 
 // Revorra's public mark: the white lettering of the logo file becomes the ink
 async function revorra(n) {
@@ -91,11 +91,12 @@ const bulb = (n) => lathe(n, (y) => {
   return [t * 0.3, 0.2 + Math.abs(((t * 1.5 + 9) % 1) - 0.5) * 0.62, (R() - 0.5) * 0.05, -1.7];
 });
 
-const mushroom = (n) => lathe(n, (y) => {
+export const capAndStem = (y) => {
   if (y > 0.02) return 0.98 * Math.sqrt(Math.max(0, 1 - ((y - 0.02) / 0.98) ** 2.2));
   if (y > -0.09) return 0.88;
   return 0.25 + 0.1 * Math.max(0, -y - 0.45) ** 1.2 * 2;
-}, 0.98, 0.055, (u) => {
+};
+const mushroom = (n) => lathe(n, capAndStem, 0.98, 0.055, (u) => {
   if (u > 0.13) return null; // cap spots
   const s = [[-0.45, 0.35, 0.13], [0.08, 0.62, 0.17], [0.52, 0.3, 0.11], [-0.08, 0.2, 0.08], [0.32, 0.72, 0.06]][(R() * 5) | 0];
   const a = R() * TAU, q = Math.sqrt(R()) * s[2];
@@ -163,10 +164,24 @@ function normalise(s) {
   return s;
 }
 
-const BUILD = { logo, revorra, planet, car, rings, bulb, wave0: wave(0, 0), wave1: wave(14, 0), wave2: wave(7, 14), wave3: wave(5, 9), star, drop, mushroom, cookie };
+const BUILD = { logo: mark(true), revorra, planet, car, rings, bulb, wave0: wave(0, 0), wave1: wave(14, 0), wave2: wave(7, 14), wave3: wave(5, 9), star, drop, mushroom, cookie };
 
-export async function buildShapes(n) {
-  const out = {};
-  for (const k in BUILD) out[k] = normalise(await BUILD[k](n));
-  return out;
+export const SHAPES = Object.keys(BUILD).length;
+// The loader: the UM of the mark, and the bubbles it is made of. Per point: its bubble's centre, and its place inside that bubble.
+export function mould(n, count = 24) {
+  const um = normalise(mark(false)(n)), { d } = um, c = Array.from({ length: count }, (_, k) => { const i = Math.floor(((k + 0.5) * n) / count) * 4; return [d[i], d[i + 1]]; }), of = new Uint8Array(n);
+  for (let pass = 0; pass < 8; pass++) { // spread the centres evenly along the strokes
+    const sum = c.map(() => [0, 0, 0]);
+    for (let i = 0; i < n; i++) {
+      let best = 9; c.forEach((q, k) => { const e = (q[0] - d[i * 4]) ** 2 + (q[1] - d[i * 4 + 1]) ** 2; if (e < best) { best = e; of[i] = k; } });
+      const t = sum[of[i]]; t[0] += d[i * 4]; t[1] += d[i * 4 + 1]; t[2]++;
+    }
+    sum.forEach((t, k) => { if (t[2]) c[k] = [t[0] / t[2], t[1] / t[2]]; });
+  }
+  const beads = cloud(n, (_, i) => { const a = R() * TAU, q = Math.sqrt(R()) * 0.085; return [...c[of[i]], Math.cos(a) * q, Math.sin(a) * q]; }, 1, 1, um.r);
+  return { um, beads };
+}
+
+export async function buildShapes(out, n, step) {
+  for (const k in BUILD) { out[k] = normalise(await BUILD[k](n)); step(); await new Promise((r) => setTimeout(r)); } // breathe, so the loader keeps moving
 }

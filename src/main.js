@@ -2,7 +2,8 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { createInk } from "./ink.js";
-import { buildShapes } from "./shapes.js";
+import { buildShapes, capAndStem, mould, SHAPES } from "./shapes.js";
+import { parting } from "./part.js";
 import { locate, starts } from "./progress.js";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -30,9 +31,9 @@ const label = $("#rating .val"), OTHERS = $$(".score b");
 const PAPER = [["+0%", "+0%", "+0%"], ["+0.4%", "+0.3%", "+42%"], ["+106%", "+3.9%", "+100%"], ["+107%", "+4.3%", "+105%"]];
 
 // ---- state ---------------------------------------------------------------------------------------------------------
-const state = { intro: 0, flood: 0, about: 0, wheel: 0, pan: 0, q: 1 };
+const state = { form: 0, glide: 0, intro: 0, flood: 0, burst: 0, about: 0, wheel: 0, pan: 0, q: 1 };
 const mouse = { x: -999, y: -999, e: 0, nx: 0, ny: 0 };
-let W, H, ink, tl, ctx, here = locate(0, holds), tail = 0, quant = { from: 0, to: 0, tex: [] }, human = null;
+let W, H, ink, tl, ctx, here = locate(0, holds), tail = 0, aside, quant = { from: 0, to: 0, tex: [] }, human = null;
 
 // ---- lettering: the browser lays it out, the shader draws it ----------------------------------------------------------
 const pen = document.createElement("canvas").getContext("2d");
@@ -85,6 +86,7 @@ function timeline() {
 
   tl.fromTo(state, { wheel: 32 }, { wheel: -(POSTERS.length - 1) * STEP - 6, duration: holds[WHEEL] + 0.7 }, START[WHEEL] - 0.35);
   const list = $(".idx"), rowH = rowsL[0].offsetHeight;
+  aside = parting(capAndStem, { r: scenes[INDEX].box[3] / 2, row: rowH, pad: Math.max(rowH * 0.36, 14), rest: 10 });
   tl.fromTo(list, { y: 0 }, { y: -(rowsL.length * rowH + H * 0.08), duration: holds[INDEX] + 0.3 }, START[INDEX] - 0.2);
 
   // the timeline draws itself: the drop stays in the middle and the years pan past it
@@ -101,6 +103,7 @@ function timeline() {
 // ---- objects ----------------------------------------------------------------------------------------------------------
 const TURN = {
   logo: (t) => [Math.sin(t * 0.5) * 0.2 + mouse.nx * 0.35, mouse.ny * 0.22, 0],
+  um: () => [0, 0, 0],
   planet: (t) => [t * 0.25, 0.3 + mouse.ny * 0.2, -0.22],
   revorra: (t) => [Math.sin(t * 0.5) * 0.2 + mouse.nx * 0.35, mouse.ny * 0.22, 0],
   car: (t) => [Math.sin(t * 0.4) * 0.16 + mouse.nx * 0.25, 0.03, 0],
@@ -111,15 +114,12 @@ const TURN = {
   drop: () => [0, 0, 0],
   cookie: (t) => [Math.sin(t * 0.5) * 0.35, mouse.ny * 0.2, 0],
 };
-let shapes;
+const shapes = {};
 function body(name, i, t) {
   const s = shapes[name], b = scenes[i].box, k = Math.min(b[2] / (2 * s.w), b[3] / (2 * s.h));
   return { shape: name, box: [b[0], b[1], k, s.r * k], rot: (TURN[name] ?? (() => [-0.3 + Math.sin(t * 0.4) * 0.15, 0.18, 0]))(t) };
 }
 const shapeOf = (i) => (i === QUANT ? `wave${quant.to}` : scenes[i].shape);
-
-const ease = (a, b, v) => { const x = clamp(0, 1, (v - a) / (b - a)); return x * x * x * (x * (x * 6 - 15) + 10); };
-const part = (v) => (v > 0 ? ease(2.3, 0.75, v) : 0.45 * ease(-2.4, -1, v) + 0.55 * ease(-1.5, -0.35, v));
 
 // ---- per-frame DOM: things that depend on where other things are ---------------------------------------------------------
 function dress() {
@@ -129,9 +129,8 @@ function dress() {
     plates.forEach((p, i) => p.classList.toggle("on", Math.abs(state.wheel + i * STEP) < STEP / 2));
   }
   if (near(INDEX)) { // every row steps aside for the mushroom at its own height
-    const [, cy, bw, bh] = scenes[INDEX].box, r = Math.min(bw, bh) / 2;
-    // a soft outline of cap and stem, wider than the real one, so a row starts to move well before it meets the ink
-    const gaps = rowsL.map((n) => { const b = n.getBoundingClientRect(); return 10 + part((cy - b.top - b.height / 2) / r) * (r + (W < 760 ? 14 : 44)); });
+    const [, cy, , bh] = scenes[INDEX].box;
+    const gaps = rowsL.map((n) => { const b = n.getBoundingClientRect(); return aside((cy - b.top - b.height / 2) / (bh / 2)); });
     rowsL.forEach((n, i) => { n.style.transform = `translateX(${-gaps[i]}px)`; rowsR[i].style.transform = `translateX(${gaps[i]}px)`; });
   }
   if (near(TIME)) { $("#time").style.transform = `translateX(${-state.pan}px)`; $("#tline").style.width = `${Math.min(state.pan, W / 2 - 14)}px`; }
@@ -156,12 +155,13 @@ function frame(time, delta) {
   if (k === ABOUT && f === 0 && state.about > 0 && state.about < 1) { human ??= ink.type(lines($("#human"))); B = human; lerp = state.about; }
 
   const c = [mix(a.box[0], b.box[0], m), mix(a.box[1], b.box[1], m)], reach = Math.hypot(Math.max(c[0], W - c[0]), Math.max(c[1], H - c[1])) + 130;
-  const intro = state.flood < 1 && k === 0 && f === 0;
+  const intro = state.intro < 1 && k === 0 && f === 0;
+  if (intro) { a = body("um", 0, t); b = body("logo", 0, t); m = state.burst * 0.999; } // the loader's UM bursts into the whole mark
   ink.render({
-    a, b, m, t, lerp, typeA: A, typeB: B, intro: state.intro, water: REDUCED ? 0 : 1, drip: REDUCED || on === TIME || on === scenes.length - 1 ? 0 : SMALL ? 0.35 : 1,
+    a, b, m, t, lerp, typeA: A, typeB: B, water: REDUCED ? 0 : 1, drip: REDUCED || on === TIME || on === scenes.length - 1 ? 0 : SMALL ? 0.35 : 1,
     meltA: intro ? 1 - state.intro : clamp(0, 1, f / 0.42), meltB: clamp(0, 1, 1 - (f - 0.55) / 0.42),
     ground: intro ? 1 : k % 2, front: intro ? state.flood * reach : clamp(0, 1, (f - 0.18) / 0.62) ** 1.6 * reach, centre: c,
-    mouse: [mouse.x, mouse.y, mouse.e, 0], nav: [W - 28, navY, 20, scenes.length], navPos: [p, tail],
+    mouse: [mouse.x, mouse.y, mouse.e, 0], nav: [W - 28 + 50 * (1 - state.flood) ** 2, navY, 20, scenes.length], navPos: [p, tail],
   });
 
   slow = delta > 26 ? slow + 1 : Math.max(0, slow - 1);         // a weak GPU: draw fewer pixels
@@ -217,15 +217,44 @@ addEventListener("resize", () => { // shortcut: small height changes (a phone's 
   const at = scrollY / H; build(); scrollTo(0, at * H); ScrollTrigger.refresh();
 });
 
+// ---- loader: the page's own ink, from the first bubble on -----------------------------------------------------------------
+const FONTS = ['italic 600 100px "Barlow"', '500 16px "Barlow"', '600 16px "Barlow"', '500 12px "Spline Sans Mono"'], root = document.documentElement;
+let done = 0, shown = 0, full;
+const step = () => done++, seen = (() => { try { const v = sessionStorage.seen; sessionStorage.seen = 1; return !!v; } catch { return false; } })();
+const loaded = new Promise((r) => (full = r)), RATE = seen ? 9 : 28; // ms per 1%: under three seconds the first time, quick after that
+function gather(time, delta) {
+  if (shown < 100) { // counts smoothly, never ahead of what has really loaded
+    shown = Math.min(100, shown + Math.min(delta, 50) / RATE, (done / (FONTS.length + SHAPES + 1)) * 100);
+    $("#pct").textContent = Math.floor(shown);
+    if (shown >= 100) full();
+  }
+  if (!ink) return;
+  const t = REDUCED ? 0 : time, g = state.glide, home = body("um", 0, t), w = innerWidth, h = innerHeight, k = Math.min(w * 0.4, h * 0.3), sway = (1 - g) * (REDUCED ? 0 : 1);
+  const from = [w / 2 + k * (0.1 + Math.sin(t * 0.9) * 0.09 * sway), h / 2 + Math.cos(t * 1.3) * k * 0.06 * sway, k, shapes.um.r * k];
+  const a = { shape: "um", box: from.map((v, i) => mix(v, home.box[i], g)), rot: [0, 0, Math.sin(t * 1.1) * 0.09 * sway] };
+  ink.render({ a, b: { ...a, shape: "beads" }, m: 0, t, form: REDUCED ? 2 : g ? 1 + g : state.form + shown / 100, lerp: -1, typeA: ink.none, typeB: ink.none, water: REDUCED ? 0 : 1, drip: 0,
+    meltA: 1, meltB: 1, ground: 1, front: 0, centre: [0, 0], mouse: [mouse.x, mouse.y, (mouse.e *= 0.94), 0], nav: [-99, 0, 20, 1], navPos: [0, 0] });
+}
+
 // ---- start --------------------------------------------------------------------------------------------------------------
-await Promise.allSettled(['italic 600 100px "Barlow"', '500 16px "Barlow"', '600 16px "Barlow"', '500 12px "Spline Sans Mono"'].map((f) => document.fonts.load(f)));
 const N = SMALL ? 6000 : 9000;
-try { shapes = await buildShapes(N); ink = createInk($("#ink"), shapes, N); } catch (e) { console.error("Ink is off, showing plain type instead.", e); }
-document.documentElement.classList.toggle("gl", !!ink);
+try { Object.assign(shapes, mould(N)); ink = createInk($("#ink"), shapes, N); } catch (e) { console.error("Ink is off, showing plain type instead.", e); }
 // phones may drop the graphics context in the background: show plain type, then start over once it is back
-$("#ink").addEventListener("webglcontextlost", (e) => { e.preventDefault(); ink = null; document.documentElement.classList.remove("gl"); });
+$("#ink").addEventListener("webglcontextlost", (e) => { e.preventDefault(); ink = null; root.classList.remove("gl"); });
 $("#ink").addEventListener("webglcontextrestored", () => location.reload());
-build();
-gsap.ticker.add(frame);
-if (REDUCED) Object.assign(state, { intro: 1, flood: 1 });
-else gsap.timeline().to(state, { flood: 1, duration: 1.5, ease: "power2.in" }).to(state, { intro: 1, duration: 2.2, ease: "power2.inOut" }, 0.35);
+root.classList.toggle("gl", !!ink);
+root.classList.add("live"); lenis?.stop(); build();
+gsap.ticker.add(gather);
+await Promise.race([Promise.allSettled(FONTS.map((f) => document.fonts.load(f).finally(step))), new Promise((r) => setTimeout(r, 6000))]); // a stalled font must not hold the page
+build();                                                        // again, now that the real letters have arrived
+if (ink) lettering(0);
+try { await buildShapes(shapes, N, step); } catch (e) { console.error("Ink is off, showing plain type instead.", e); ink = null; root.classList.remove("gl"); }
+done = Infinity; await loaded;
+const fresh = ink && !REDUCED && scrollY < 2;
+gsap.to("#pct", { autoAlpha: 0, y: 30, duration: 0.4, ease: "power2.in" });
+if (fresh) await gsap.to(state, { glide: 1, duration: 1.1, ease: "power1.inOut" });
+else { if (ink && !REDUCED) await gsap.to(state, { form: -1.2, duration: 0.6, ease: "power1.in" }); Object.assign(state, { intro: 1, flood: 1, burst: 1 }); }
+gsap.ticker.remove(gather); gsap.ticker.add(frame); frame(gsap.ticker.time, 16);
+root.classList.remove("loading");
+if (fresh) gsap.timeline().to(state, { flood: 1, duration: 1.2, ease: "power1.in" }).to(state, { burst: 1, duration: 1.6, ease: "none" }, 0).to(state, { intro: 1, duration: 1.7, ease: "power2.inOut" }, 0.5).call(() => lenis.start(), null, 1.2);
+else lenis?.start();
