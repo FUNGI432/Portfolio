@@ -5,7 +5,7 @@ import { textField } from "./sdf.js";
 
 const POINTS_VS = `#version 300 es
 in vec4 aA, aB, aR;
-uniform float uM, uT, uIntro, uPix, uWater, uDrip;
+uniform float uM, uT, uForm, uPix, uWater, uDrip;
 uniform vec2 uRes;
 uniform vec4 uBA, uBB, uMouse;          // box: centre x, y, scale, splat radius (css px) · mouse: x, y, energy
 uniform vec3 uRA, uRB;
@@ -26,12 +26,24 @@ void main(){
   float size = mix(uBA.w * pa, uBB.w * pb, m), w = mix(aA.w, aB.w, m);
 
   // between two shapes the ink travels as drops: every point belongs to one of 40
-  float fly = max(sin(m * 3.14159), 1. - smoothstep(aR.x * .3, .7 + aR.x * .3, uIntro));
+  float fly = sin(m * 3.14159);
   float id = floor(aR.y * 40.), ang = h(id) * TAU + uT * .15, rad = (.12 + .5 * h(id + 7.)) * min(uRes.x, uRes.y);
   float dropR = 6. + 26. * h(id + 3.) * h(id + 5.);
   vec2 to = ca + vec2(cos(ang), sin(ang)) * rad + vec2(cos(aR.z * TAU), sin(aR.z * TAU)) * sqrt(aR.w) * dropR;
   s = mix(s, to, fly * fly * .94);
   w = mix(w, abs(w), fly);
+
+  // the loader: bubbles appear, drift in and merge. uForm: 0..1 they gather, 1..2 they come to rest
+  if (uForm >= 0.) {
+    vec2 hub = rot(vec3(aB.xy, 0.), uRA).xy;
+    float n1 = h(aB.x * 3.7 + aB.y * 9.1), n2 = h(n1 * 5.3 + 1.), calm = 1. - clamp(uForm - 1., 0., 1.);
+    float g = clamp((.14 + .86 * uForm - n1 * .6) / .4, 0., 1.), grow = smoothstep(0., .4, g), near2 = g * g * g * (g * (g * 6. - 15.) + 10.);
+    float join = smoothstep(.7, 1., g), turn = n2 * TAU + uT * (.35 + .5 * n1) * (n2 > .5 ? 1. : -1.);
+    vec2 c = hub + vec2(cos(turn), sin(turn)) * (.45 + .6 * n2) * (1. - near2);
+    c += vec2(sin(uT * 2.1 + n1 * 40.), cos(uT * 1.7 + n2 * 40.)) * .03 * calm * (1. - .8 * join);
+    vec2 at = mix(c + aB.zw * grow * (.75 + .5 * n2), a.xy * pa + c - hub, join);
+    s = uBA.xy + vec2(at.x, -at.y) * uBA.z; size = uBA.w * pa * max(grow, .05); w = aA.w * step(.001, g);
+  }
 
   // water: the whole body sways, and runs from the cursor
   s += vec2(sin(s.y * .017 + uT * 1.15), cos(s.x * .015 + uT * .95)) * uWater * size * .3;
@@ -129,7 +141,7 @@ export function createInk(canvas, shapes, count) {
   const buffer = (data) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b; };
   const quad = buffer(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
   const rnd = buffer(Float32Array.from({ length: count * 4 }, Math.random));
-  const bufs = Object.fromEntries(Object.entries(shapes).map(([k, s]) => [k, buffer(s.d)]));
+  const bufs = {}, buf = (k) => (bufs[k] ??= buffer(shapes[k].d)); // shapes may still be arriving
   const vaoP = gl.createVertexArray(), vaoQ = gl.createVertexArray();
   gl.bindVertexArray(vaoQ); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(ink.a("p")); gl.vertexAttribPointer(ink.a("p"), 2, gl.FLOAT, false, 0, 0);
   const attr = (n, b) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(pts.a(n)); gl.vertexAttribPointer(pts.a(n), 4, gl.FLOAT, false, 0, 0); };
@@ -167,11 +179,11 @@ export function createInk(canvas, shapes, count) {
     render(s) {
       let { p, u } = pts;
       gl.useProgram(p); gl.bindVertexArray(vaoP);
-      attr("aA", bufs[s.a.shape]); attr("aB", bufs[s.b.shape]); attr("aR", rnd);
+      attr("aA", buf(s.a.shape)); attr("aB", buf(s.b.shape)); attr("aR", rnd);
       gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, fw, fh);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-      gl.uniform1f(u.uM, s.m); gl.uniform1f(u.uT, s.t); gl.uniform1f(u.uIntro, s.intro); gl.uniform1f(u.uPix, pix);
+      gl.uniform1f(u.uM, s.m); gl.uniform1f(u.uT, s.t); gl.uniform1f(u.uForm, s.form ?? -1); gl.uniform1f(u.uPix, pix);
       gl.uniform1f(u.uWater, s.water); gl.uniform1f(u.uDrip, s.drip); gl.uniform2f(u.uRes, W, H);
       gl.uniform4fv(u.uBA, s.a.box); gl.uniform4fv(u.uBB, s.b.box); gl.uniform3fv(u.uRA, s.a.rot); gl.uniform3fv(u.uRB, s.b.rot);
       gl.uniform4fv(u.uMouse, s.mouse);
