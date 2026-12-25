@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://portfolio-pi-snowy-4mt0hlzfnx.vercel.app/sitemap.xml
+Sitemap: https://fungi432.vercel.app/sitemap.xml
