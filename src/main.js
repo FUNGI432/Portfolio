@@ -195,10 +195,10 @@ addEventListener("pointermove", (e) => {
 const knob = $("#quant b"), radios = $$("#quant input");
 function quantise(i) {
   radios[i].checked = true;
-  gsap.to(knob, { left: `calc(${i * 25}% + 3px)`, duration: REDUCED ? 0.01 : 1.4, ease: "power2.inOut" });
+  gsap.to(knob, { left: `calc(${i * 25}% + 3px)`, duration: REDUCED ? 0.01 : held ? 0.6 : 1.4, ease: "power2.inOut" });
   $("#ppl .val").textContent = PAPER[i][0]; OTHERS.forEach((n, j) => (n.textContent = PAPER[i][j + 1]));
   quant.from = quant.to; quant.to = i; state.q = 0;
-  gsap.to(state, { q: 1, duration: REDUCED ? 0.01 : 2, ease: "sine.inOut", overwrite: "auto" });
+  gsap.to(state, { q: 1, duration: REDUCED ? 0.01 : held ? 0.9 : 2, ease: "sine.inOut", overwrite: "auto" });
 }
 // the numbers run by themselves until somebody picks one; pointing at the switch holds them
 let held = REDUCED;
