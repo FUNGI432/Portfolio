@@ -9,7 +9,7 @@ import { locate, starts } from "./progress.js";
 gsap.registerPlugin(ScrollTrigger);
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const { clamp, interpolate: mix } = gsap.utils;
-const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches, SMALL = innerWidth < 760;
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches, SMALL = innerWidth < 760, TOUCH = matchMedia("(pointer: coarse)").matches, root = document.documentElement;
 
 const scenes = $$("section").map((el) => ({ el, name: el.dataset.name, shape: el.dataset.shape, fig: $(".fig", el), ink: $(".ink", el), tex: null, dirty: true }));
 const holds = scenes.map((s) => +s.el.dataset.hold), START = starts(holds), TOTAL = START.at(-1) + holds.at(-1);
@@ -23,7 +23,7 @@ const POSTERS = [["i1", "Infuturum 3.0 event poster"], ["1", "Mars rover bluepri
   ["2", "Gekko", 1], ["n1", "nexCRAFT: we build dope sites and brands"], ["4", "Retsu Unohana", 1], ["i3", "Infuturum 3.0 Fishhunt"], ["3", "Where law ends, tyranny begins", 1], ["n4", "nexCRAFT balloon lettering"], ["6", "Slayer", 1],
   ["i2", "Infuturum 3.0 Hackauction"], ["8", "Unsuccessful", 1], ["n3", "nexCRAFT rings"], ["9", "Ink-style anime figure", 1], ["i4", "Infuturum 3.0 Breakout Rooms"], ["7", "Reaching for a star", 1], ["n5", "nexCRAFT: creativity, shift"], ["n6", "nexCRAFT: the only buttons you need to press"]];
 const STEP = 18;
-$("#wheel").innerHTML = POSTERS.map(([f, alt, land], i) => `<div style="transform:rotate(${i * STEP}deg) translateY(-130vh)"><span class="${land ? "land" : ""}"><img src="/posters/${f}.webp" alt="${alt}" decoding="async"></span></div>`).join("");
+$("#wheel").innerHTML = POSTERS.map(([f, alt, land], i) => `<div style="transform:rotate(${i * STEP}deg) translateY(calc(var(--v) * -130))"><span class="${land ? "land" : ""}"><img src="/posters/${f}.webp" alt="${alt}" decoding="async"></span></div>`).join("");
 const plates = $$("#wheel span"), rowsL = $$(".idx .l li"), rowsR = $$(".idx .r li"), marks = $$("#time li");
 
 const label = $("#rating .val"), OTHERS = $$(".score b");
@@ -33,7 +33,7 @@ const PAPER = [["+0%", "+0%", "+0%"], ["+0.4%", "+0.3%", "+42%"], ["+106%", "+3.
 // ---- state ---------------------------------------------------------------------------------------------------------
 const state = { form: 0, glide: 0, intro: 0, flood: 0, burst: 0, about: 0, wheel: 0, pan: 0, q: 1 };
 const mouse = { x: -999, y: -999, e: 0, nx: 0, ny: 0 };
-let W, H, ink, tl, ctx, here = locate(0, holds), tail = 0, aside, quant = { from: 0, to: 0, tex: [] }, human = null;
+let W, H, C, ink, tl, ctx, here = locate(0, holds), tail = 0, aside, quant = { from: 0, to: 0, tex: [] }, human = null;
 
 // ---- lettering: the browser lays it out, the shader draws it ----------------------------------------------------------
 const pen = document.createElement("canvas").getContext("2d");
@@ -56,11 +56,14 @@ function lettering(i) {
 
 // ---- layout ----------------------------------------------------------------------------------------------------------
 function build() {
-  W = innerWidth; H = innerHeight;
   ctx?.revert();
-  $("#track").style.height = `${(TOTAL + 1) * H}px`; // px, not vh: on phones 100vh is taller than what is visible, and words and ink would drift apart
+  root.style.removeProperty("--v"); $("#ink").style.height = "";
+  W = innerWidth; H = Math.min(innerHeight, scenes[0].el.getBoundingClientRect().height); C = $("#stage").clientHeight; // H: what is visible with all bars showing. C: the whole canvas, bars hidden
+  root.style.setProperty("--v", `${H / 100}px`); $("#ink").style.height = `${C}px`;
+  root.classList.toggle("short", W <= 760 && H <= 720); root.classList.toggle("flat", W > 760 && H <= 500);
+  $("#track").style.height = `${TOTAL * H + C}px`;
   scenes.forEach((s) => { const r = s.fig.getBoundingClientRect(); s.box = [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height]; s.dirty = true; });
-  if (ink) { ink.resize(W, H); if (human) { ink.free(human); human = null; } quant.tex.forEach((t) => t && ink.free(t)); quant.tex = []; }
+  if (ink) { ink.resize(W, C); if (human) { ink.free(human); human = null; } quant.tex.forEach((t) => t && ink.free(t)); quant.tex = []; }
   ctx = gsap.context(timeline);
 }
 
@@ -117,9 +120,9 @@ const TURN = {
 const shapes = {};
 function body(name, i, t) {
   const s = shapes[name], b = scenes[i].box, k = Math.min(b[2] / (2 * s.w), b[3] / (2 * s.h));
-  return { shape: name, box: [b[0], b[1], k, s.r * k], rot: (TURN[name] ?? (() => [-0.3 + Math.sin(t * 0.4) * 0.15, 0.18, 0]))(t) };
+  return { shape: name, box: [b[0], b[1], k, s.r * k], rot: (TURN[name] ?? (() => [Math.sin(t * 0.4) * 0.22 + mouse.nx * 0.25, 0.05, 0]))(t) };
 }
-const shapeOf = (i) => (i === QUANT ? `wave${quant.to}` : scenes[i].shape);
+const shapeOf = (i) => (i === QUANT ? `net${quant.to}` : scenes[i].shape);
 
 // ---- per-frame DOM: things that depend on where other things are ---------------------------------------------------------
 function dress() {
@@ -150,15 +153,15 @@ function frame(time, delta) {
   const navY = H / 2 - ((scenes.length - 1) * 20) / 2, p = navY + (k + gsap.parseEase("power2.inOut")(f)) * 20;
   tail = tail ? tail + (p - tail) * 0.12 : p;
   const next = Math.min(k + 1, scenes.length - 1);
-  let a = body(shapeOf(k), k, t), b = body(shapeOf(next), next, t), m = clamp(0, 1, (f - 0.05) / 0.9), lerp = -1, A = lettering(k), B = f > 0 ? lettering(next) : ink.none;
-  if (k === QUANT && f === 0 && state.q < 1) { a = body(`wave${quant.from}`, k, t); b = body(`wave${quant.to}`, k, t); m = state.q * 0.999; A = quantType(quant.from); B = quantType(quant.to); lerp = state.q; }
+  let a = body(shapeOf(k), k, t), b = body(shapeOf(next), next, t), m = clamp(0, 1, (f - 0.05) / 0.9), lerp = -1, fly = 1, A = lettering(k), B = f > 0 ? lettering(next) : ink.none;
+  if (k === QUANT && f === 0 && state.q < 1) { a = body(`net${quant.from}`, k, t); b = body(`net${quant.to}`, k, t); m = state.q * 0.999; A = quantType(quant.from); B = quantType(quant.to); lerp = state.q; fly = 0; }
   if (k === ABOUT && f === 0 && state.about > 0 && state.about < 1) { human ??= ink.type(lines($("#human"))); B = human; lerp = state.about; }
 
-  const c = [mix(a.box[0], b.box[0], m), mix(a.box[1], b.box[1], m)], reach = Math.hypot(Math.max(c[0], W - c[0]), Math.max(c[1], H - c[1])) + 130;
+  const c = [mix(a.box[0], b.box[0], m), mix(a.box[1], b.box[1], m)], reach = Math.hypot(Math.max(c[0], W - c[0]), Math.max(c[1], C - c[1])) + 130;
   const intro = state.intro < 1 && k === 0 && f === 0;
   if (intro) { a = body("um", 0, t); b = body("logo", 0, t); m = state.burst * 0.999; } // the loader's UM bursts into the whole mark
   ink.render({
-    a, b, m, t, lerp, typeA: A, typeB: B, water: REDUCED ? 0 : 1, drip: REDUCED || on === TIME || on === scenes.length - 1 ? 0 : SMALL ? 0.35 : 1,
+    a, b, m, t, lerp, fly, typeA: A, typeB: B, water: REDUCED ? 0 : 1, drip: REDUCED || on === TIME || on === scenes.length - 1 ? 0 : SMALL ? 0.35 : 1,
     meltA: intro ? 1 - state.intro : clamp(0, 1, f / 0.42), meltB: clamp(0, 1, 1 - (f - 0.55) / 0.42),
     ground: intro ? 1 : k % 2, front: intro ? state.flood * reach : clamp(0, 1, (f - 0.18) / 0.62) ** 1.6 * reach, centre: c,
     mouse: [mouse.x, mouse.y, mouse.e, 0], nav: [W - 28 + 50 * (1 - state.flood) ** 2, navY, 20, scenes.length], navPos: [p, tail],
@@ -192,15 +195,15 @@ addEventListener("pointermove", (e) => {
 const knob = $("#quant b"), radios = $$("#quant input");
 function quantise(i) {
   radios[i].checked = true;
-  gsap.to(knob, { left: `calc(${i * 25}% + 3px)`, duration: 0.6, ease: "power3.out" });
+  gsap.to(knob, { left: `calc(${i * 25}% + 3px)`, duration: REDUCED ? 0.01 : 1.4, ease: "power2.inOut" });
   $("#ppl .val").textContent = PAPER[i][0]; OTHERS.forEach((n, j) => (n.textContent = PAPER[i][j + 1]));
   quant.from = quant.to; quant.to = i; state.q = 0;
-  gsap.to(state, { q: 1, duration: REDUCED ? 0.01 : 0.75, ease: "power2.inOut", overwrite: "auto" });
+  gsap.to(state, { q: 1, duration: REDUCED ? 0.01 : 2, ease: "sine.inOut", overwrite: "auto" });
 }
 // the numbers run by themselves until somebody picks one; pointing at the switch holds them
 let held = REDUCED;
 radios.forEach((r, i) => r.addEventListener("change", () => { held = true; quantise(i); }));
-setInterval(() => { if (!held && !document.hidden && here.k === QUANT && here.f === 0 && !$("#quant").matches(":hover, :focus-within")) quantise((quant.to + 1) % 4); }, 1700);
+setInterval(() => { if (!held && !document.hidden && here.k === QUANT && here.f === 0 && !$("#quant").matches(":hover, :focus-within")) quantise((quant.to + 1) % 4); }, 5000);
 
 // nobody is left looking at a half-melted scene: when the scroll comes to rest inside a change, glide on
 if (lenis) {
@@ -212,13 +215,16 @@ if (lenis) {
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
 }
-addEventListener("resize", () => { // shortcut: small height changes (a phone's address bar) only stretch the canvas; rebuild on those too if it ever shows
-  if (innerWidth === W && Math.abs(innerHeight - H) < 130) return;
+addEventListener("resize", () => {
+  if (TOUCH && innerWidth === W && innerHeight >= H - 1 && innerHeight < H * 1.3) { // a browser bar slid away: uncover more ink, move nothing
+    const c = $("#stage").clientHeight; if (c > C) { C = c; $("#ink").style.height = `${C}px`; ink?.resize(W, C); }
+    return;
+  }
   const at = scrollY / H; build(); scrollTo(0, at * H); ScrollTrigger.refresh();
 });
 
 // ---- loader: the page's own ink, from the first bubble on -----------------------------------------------------------------
-const FONTS = ['italic 600 100px "Barlow"', '500 16px "Barlow"', '600 16px "Barlow"', '500 12px "Spline Sans Mono"'], root = document.documentElement;
+const FONTS = ['italic 600 100px "Barlow"', '500 16px "Barlow"', '600 16px "Barlow"', '500 12px "Spline Sans Mono"'];
 let done = 0, shown = 0, full;
 const step = () => done++, seen = (() => { try { const v = sessionStorage.seen; sessionStorage.seen = 1; return !!v; } catch { return false; } })();
 const loaded = new Promise((r) => (full = r)), RATE = seen ? 9 : 28; // ms per 1%: under three seconds the first time, quick after that
@@ -229,7 +235,7 @@ function gather(time, delta) {
     if (shown >= 100) full();
   }
   if (!ink) return;
-  const t = REDUCED ? 0 : time, g = state.glide, home = body("um", 0, t), w = innerWidth, h = innerHeight, k = Math.min(w * 0.4, h * 0.3), sway = (1 - g) * (REDUCED ? 0 : 1);
+  const t = REDUCED ? 0 : time, g = state.glide, home = body("um", 0, t), w = W, h = H, k = Math.min(w * 0.4, h * 0.3), sway = (1 - g) * (REDUCED ? 0 : 1);
   const from = [w / 2 + k * (0.1 + Math.sin(t * 0.9) * 0.09 * sway), h / 2 + Math.cos(t * 1.3) * k * 0.06 * sway, k, shapes.um.r * k];
   const a = { shape: "um", box: from.map((v, i) => mix(v, home.box[i], g)), rot: [0, 0, Math.sin(t * 1.1) * 0.09 * sway] };
   ink.render({ a, b: { ...a, shape: "beads" }, m: 0, t, form: REDUCED ? 2 : g ? 1 + g : state.form + shown / 100, lerp: -1, typeA: ink.none, typeB: ink.none, water: REDUCED ? 0 : 1, drip: 0,

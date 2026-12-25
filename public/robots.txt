@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://portfolio-pi-snowy-4mt0hlzfnx.vercel.app/sitemap.xml

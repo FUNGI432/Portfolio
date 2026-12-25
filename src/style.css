@@ -3,13 +3,16 @@
 @import "@fontsource/barlow/latin-600-italic.css";
 @import "@fontsource/spline-sans-mono/latin-500.css";
 
+/* --v is 1% of the screen height, measured once by main.js and then kept: phone browsers hide their bars while you scroll, and nothing may move when they do */
 /* --cap is the mushroom, --row the words around it: together they have to fit half the screen at every width */
-:root { --cap: min(46vh, 26vw); --row: min(8.4vh, 4.6vw); --lime: #c6ff00; --gut: 28px; --mono: "Spline Sans Mono", monospace; }
+:root { --v: 1vh; } @supports (height: 1svh) { :root { --v: 1svh; } }
+:root { --cap: min(calc(var(--v) * 46), 26vw); --row: min(calc(var(--v) * 8.4), 4.6vw); --lime: #c6ff00; --gut: 28px; --mono: "Spline Sans Mono", monospace; }
 * { box-sizing: border-box; margin: 0; }
 html { background: #000; color: var(--lime); }
 body { font: 500 16px/1.3 Barlow, sans-serif; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
 html.lenis { height: auto; }
-#ink, #stage { position: fixed; inset: 0; width: 100%; height: 100%; }
+/* as tall as the screen can ever get; the page itself is laid out in the top 100 --v */
+#ink, #stage { position: fixed; inset: 0 0 auto; width: 100%; height: 100%; height: max(100lvh, 100%); }
 
 /* Everything in the stage is lime and blended as a difference: lime on black stays lime, lime on lime turns black. */
 #stage { z-index: 1; mix-blend-mode: difference; pointer-events: none; overflow: hidden; }
@@ -20,40 +23,40 @@ ul, ol { list-style: none; padding: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* loader. If the script never arrives, the plain page shows itself after 12 seconds. */
-#loader { position: absolute; inset: 0; visibility: hidden; overflow: hidden; }
+#loader { position: absolute; inset: 0 0 auto; height: calc(var(--v) * 100); visibility: hidden; overflow: hidden; }
 .loading #loader { visibility: visible; } .loading:not(.live) #loader { animation: 0s 12s forwards hide; }
 #head, #dots, main { transition: opacity .7s; }
 .loading :is(#head, #dots, main) { opacity: 0; } .loading:not(.live) :is(#head, #dots, main) { animation: 0s 12s forwards show; }
 @keyframes hide { to { visibility: hidden; } } @keyframes show { to { opacity: 1; } }
-#pct { position: absolute; left: calc(var(--gut) - 2px); bottom: 24px; font: italic 600 min(20vh, 24vw)/.8 Barlow, sans-serif; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+#pct { position: absolute; left: calc(var(--gut) - 2px); bottom: 24px; font: italic 600 min(calc(var(--v) * 20), 24vw)/.8 Barlow, sans-serif; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
 
 #head { position: absolute; z-index: 5; top: 20px; left: var(--gut); right: var(--gut); display: grid; grid-template-columns: 1fr 1fr 1fr; font-weight: 600; font-size: 15px; }
 #head > span { text-align: center; }
 #head nav { display: flex; gap: 22px; justify-content: flex-end; }
 #head a:hover, .cols a:hover, .idx a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-#dots { position: absolute; z-index: 5; right: 12px; top: 50%; transform: translateY(-50%); }
+#dots { position: absolute; z-index: 5; right: 12px; top: calc(var(--v) * 50); transform: translateY(-50%); }
 #dots button { display: block; width: 32px; height: 20px; padding: 0; background: none; border: 0; cursor: pointer; }
 
-section { position: absolute; inset: 0; visibility: hidden; }
+section { position: absolute; inset: 0 0 auto; height: calc(var(--v) * 100); visibility: hidden; }
 section:first-child { visibility: visible; }
 
 /* big type: laid out here, drawn by the shader */
-.ink { position: absolute; font: italic 600 26vh/.8 Barlow, sans-serif; letter-spacing: -.045em; white-space: nowrap; }
+.ink { position: absolute; font: italic 600 calc(var(--v) * 26)/.8 Barlow, sans-serif; letter-spacing: -.045em; white-space: nowrap; }
 .gl .ink { opacity: 0; }
 /* a name bottom left and a live number beside it */
 .ink:has(.val) { inset: 0; } .ink .name { position: absolute; left: calc(var(--gut) - 4px); bottom: 40px; font-size: var(--fs); } .ink .val { position: absolute; }
-#ppl .val { left: 57vw; bottom: 84px; font-size: min(27vh, 13.5vw); } #rating .val { right: 17vw; top: 47vh; transform: translateY(-50%); font-size: min(30vh, 15vw); }
+#ppl .val { left: 57vw; bottom: 84px; font-size: min(calc(var(--v) * 27), 13.5vw); } #rating .val { right: 17vw; top: calc(var(--v) * 47); transform: translateY(-50%); font-size: min(calc(var(--v) * 30), 15vw); }
 .ink .ln { display: block; width: fit-content; }
-.hero { left: calc(var(--gut) - 4px); bottom: 58px; font-size: min(29vh, 15vw); line-height: .84; }
-section { --fs: min(44vh, 19.5vw); } section.long { --fs: min(36vh, 14.6vw); }
+.hero { left: calc(var(--gut) - 4px); bottom: 58px; font-size: min(calc(var(--v) * 29), 15vw); line-height: .84; }
+section { --fs: min(calc(var(--v) * 44), 19.5vw); } section.long { --fs: min(calc(var(--v) * 36), 14.6vw); }
 .num { font-size: var(--fs); }
 .low { left: calc(var(--gut) - 4px); bottom: 40px; }
-.posters { left: calc(var(--gut) - 4px); bottom: 36px; font-size: min(25vh, 12vw); }
-.fin { left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: min(46vh, 19vw); }
-.fin.b { font-size: min(34vh, 17vw); line-height: .84; }
+.posters { left: calc(var(--gut) - 4px); bottom: 36px; font-size: min(calc(var(--v) * 25), 12vw); }
+.fin { left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: min(calc(var(--v) * 46), 19vw); }
+.fin.b { font-size: min(calc(var(--v) * 34), 17vw); line-height: .84; }
 .fin.b .ln:last-child { margin-left: .3em; }
 html:not(.gl) .fin.b { display: none; }
-.hire { left: calc(var(--gut) - 4px); top: 84px; font-size: min(37vh, 19vw); }
+.hire { left: calc(var(--gut) - 4px); top: 84px; font-size: min(calc(var(--v) * 37), 19vw); }
 
 /* small type */
 .copy { position: absolute; width: min(430px, 31vw); font-size: 20px; letter-spacing: -.005em; }
@@ -78,16 +81,16 @@ html:not(.gl) .fin.b { display: none; }
 
 /* figures: the box the ink object is poured into */
 .fig { position: absolute; }
-.f-hero { left: 42vw; right: 74px; top: 11vh; height: 68vh; }
-.f-mark { left: 42vw; width: 40vw; top: 9vh; height: 54vh; }
-.f-wide { left: 25vw; right: 74px; top: 11vh; height: 52vh; }
-.f-right { right: 9vw; top: 10vh; width: 40vw; height: 80vh; }
-.f-right.wide { right: 74px; width: 46vw; height: 48vh; } .f-right.star { right: 12vw; width: 38vw; height: 74vh; }
-.f-hub { left: 50%; bottom: 7vh; width: 24vh; height: 16vh; transform: translateX(-50%); }
+.f-hero { left: 42vw; right: 74px; top: calc(var(--v) * 11); height: calc(var(--v) * 68); }
+.f-mark { left: 42vw; width: 40vw; top: calc(var(--v) * 9); height: calc(var(--v) * 54); }
+.f-wide { left: 25vw; right: 74px; top: calc(var(--v) * 11); height: calc(var(--v) * 52); }
+.f-right { right: 9vw; top: calc(var(--v) * 10); width: 40vw; height: calc(var(--v) * 80); }
+.f-right.wide { right: 74px; width: 46vw; height: calc(var(--v) * 48); } .f-right.star { right: 12vw; width: 38vw; height: calc(var(--v) * 74); }
+.f-hub { left: 50%; bottom: calc(var(--v) * 7); width: calc(var(--v) * 24); height: calc(var(--v) * 16); transform: translateX(-50%); }
 .f-idx { left: 50%; top: 52%; width: var(--cap); height: var(--cap); transform: translate(-50%, -50%); }
 .f-drop { left: 50%; top: 50%; width: 34px; height: 34px; transform: translate(-50%, -50%); }
-.f-fin { left: 50%; top: 50%; width: 78vh; height: 78vh; transform: translate(-50%, -50%); }
-.f-cookie { right: 12vw; top: 9vh; width: 44vh; height: 44vh; }
+.f-fin { left: 50%; top: 50%; width: calc(var(--v) * 78); height: calc(var(--v) * 78); transform: translate(-50%, -50%); }
+.f-cookie { right: 12vw; top: calc(var(--v) * 9); width: calc(var(--v) * 44); height: calc(var(--v) * 44); }
 
 /* screenshots: printed in lime, real colours on hover. They only sit on black, where a difference changes nothing. */
 .shot { position: absolute; right: calc(var(--gut) + 40px); bottom: 34px; width: min(27vw, 440px); background: var(--lime); isolation: isolate; border-radius: 14px; overflow: hidden; pointer-events: auto; }
@@ -103,28 +106,28 @@ html:not(.gl) .fin.b { display: none; }
 #quant b { position: absolute; inset: 3px auto 3px 3px; width: calc(25% - 3px); border-radius: 99px; background: var(--lime); mix-blend-mode: difference; pointer-events: none; }
 
 /* poster wheel */
-.wheel { position: absolute; left: 50%; top: calc(28vh + 130vh); width: 0; height: 0; }
+.wheel { position: absolute; left: 50%; top: calc(calc(var(--v) * 28) + calc(var(--v) * 130)); width: 0; height: 0; }
 .wheel div { position: absolute; left: 0; top: 0; }
 .wheel span { position: absolute; transform: translate(-50%, -50%); background: var(--lime); isolation: isolate; border-radius: 10px; overflow: hidden; transition: background .5s; }
-.wheel img { display: block; height: 36vh; width: auto; mix-blend-mode: multiply; filter: grayscale(1) contrast(1.15); transition: filter .5s; }
-.wheel .land img { height: 21vh; }
+.wheel img { display: block; height: calc(var(--v) * 36); width: auto; mix-blend-mode: multiply; filter: grayscale(1) contrast(1.15); transition: filter .5s; }
+.wheel .land img { height: calc(var(--v) * 21); }
 .wheel .on { background: #fff; } .wheel .on img { filter: none; }
 
 /* index: two lists that part around the mushroom */
-.idx { position: absolute; left: 0; right: 0; top: 66vh; display: grid; grid-template-columns: 1fr 1fr; font-size: var(--row); font-weight: 600; line-height: 1.12; letter-spacing: -.035em; }
+.idx { position: absolute; left: 0; right: 0; top: calc(var(--v) * 66); display: grid; grid-template-columns: 1fr 1fr; font-size: var(--row); font-weight: 600; line-height: 1.12; letter-spacing: -.035em; }
 .idx .l { text-align: right; } .idx li { will-change: transform; } .idx li { white-space: nowrap; }
 
 /* timeline */
 .time { position: absolute; left: 50%; top: 50%; }
 .time li { position: absolute; bottom: 26px; white-space: nowrap; }
 .time time { display: block; font-size: 14px; margin-bottom: 4px; }
-.time b { display: block; font-size: min(13vh, 7.4vw); line-height: .95; font-weight: 600; font-style: italic; letter-spacing: -.04em; margin-left: -.04em; }
+.time b { display: block; font-size: min(calc(var(--v) * 13), 7.4vw); line-height: .95; font-weight: 600; font-style: italic; letter-spacing: -.04em; margin-left: -.04em; }
 .time span { position: absolute; top: calc(100% + 48px); left: 0; font-size: 18px; }
 .tline { position: absolute; top: calc(50% - 1.5px); right: 50%; height: 3px; background: var(--lime); }
 
 /* contact */
-.cta { position: absolute; left: var(--gut); top: calc(84px + min(37vh, 19vw) * .8 + 44px); display: flex; gap: 12px; align-items: center; } .cta .btn { font-size: 18px; padding: 12px 24px 13px; }
-.crumb { position: absolute; right: 12vw; top: calc(53vh + 26px); width: 44vh; text-align: center; }
+.cta { position: absolute; left: var(--gut); top: calc(84px + min(calc(var(--v) * 37), 19vw) * .8 + 44px); display: flex; gap: 12px; align-items: center; } .cta .btn { font-size: 18px; padding: 12px 24px 13px; }
+.crumb { position: absolute; right: 12vw; top: calc(calc(var(--v) * 53) + 26px); width: calc(var(--v) * 44); text-align: center; }
 .cols { position: absolute; left: var(--gut); right: calc(var(--gut) + 40px); bottom: 30px; display: grid; grid-template-columns: 1fr 1fr 1.3fr 150px; gap: 40px; align-items: end; }
 .cols > div { align-self: start; }
 .cols h3 { font-size: 24px; font-weight: 600; letter-spacing: -.02em; margin-bottom: 10px; }
@@ -136,41 +139,66 @@ html:not(.gl) .fin.b { display: none; }
 
 /* phones, and anything held upright: object on top, figure in the middle, words at the bottom */
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
-  :root { --cap: 30vw; --row: 4.2vw; --gut: 18px; --top: 51svh; }
+  :root { --cap: 30vw; --row: 4.2vw; --gut: 18px; --top: calc(var(--v) * 51); }
   #head { grid-template-columns: auto 1fr; font-size: 14px; } #head > span { display: none; } #head nav { gap: 16px; }
-  .fig, .f-right.wide, .f-right.star { left: 7vw; right: 13vw; top: 9svh; width: auto; height: 38svh; bottom: auto; transform: none; }
-  .f-hub { left: 32vw; right: 32vw; top: 52svh; height: 10svh; } .f-idx { left: calc(50% - var(--cap) / 2); right: auto; top: 40svh; width: var(--cap); height: var(--cap); }
-  .f-drop { left: calc(50% - 12px); right: auto; width: 24px; height: 24px; top: calc(50% - 12px); } .f-cookie { left: 24vw; right: 24vw; top: 20svh; height: 15svh; }
-  .f-fin { left: 4vw; right: 4vw; top: 18svh; height: 50svh; }
+  .fig, .f-right.wide, .f-right.star { left: 7vw; right: 13vw; top: calc(var(--v) * 9); width: auto; height: calc(var(--v) * 38); bottom: auto; transform: none; }
+  .f-hub { left: 32vw; right: 32vw; top: calc(var(--v) * 52); height: calc(var(--v) * 10); } .f-idx { left: calc(50% - var(--cap) / 2); right: auto; top: calc(var(--v) * 40); width: var(--cap); height: var(--cap); }
+  .f-drop { left: calc(50% - 12px); right: auto; width: 24px; height: 24px; top: calc(50% - 12px); } .f-cookie { left: 24vw; right: 24vw; top: calc(var(--v) * 20); height: calc(var(--v) * 15); }
+  .f-fin { left: 4vw; right: 4vw; top: calc(var(--v) * 18); height: calc(var(--v) * 50); }
   .ink.num { left: calc(var(--gut) - 2px); right: auto; top: var(--top); bottom: auto; transform: none; font-size: var(--fs); }
-  .ink .name { left: calc(var(--gut) - 2px); top: var(--top); bottom: auto; } #rating .val { left: 50%; right: auto; top: 28svh; transform: translate(-56%, -50%); font-size: 23vw; }
-  #antic { --fs: 20vw; } #antic .fig { height: 17svh; } #ppl .name { top: 40svh; } #ppl .val { left: calc(var(--gut) - 2px); bottom: auto; top: 28svh; font-size: 19vw; } #antic .unit { top: calc(40svh + 18vw + 4px); right: auto; font-size: 17px; white-space: nowrap; } #antic .copy { font-size: 14px; bottom: 16px; } #antic .copy h3 { margin-bottom: 3px; } #antic #quant { margin-top: 26px; }
-  .score { left: 64vw; right: 40px; bottom: auto; top: 28svh; font-size: 13px; } .score .small { font-size: 12px; margin-top: 4px; }
-  .ink.hero { top: auto; bottom: 202px; font-size: min(24vw, 17svh); }
-  .ink.fin { top: 34svh; left: 50%; transform: translateX(-50%); font-size: 22vw; } .ink.fin.b { font-size: 24vw; }
-  .ink.hire { top: 8svh; font-size: 25vw; } .ink.posters { top: 64svh; }
+  .ink .name { left: calc(var(--gut) - 2px); top: var(--top); bottom: auto; } #rating .val { left: 50%; right: auto; top: calc(var(--v) * 28); transform: translate(-56%, -50%); font-size: 23vw; }
+  #antic { --fs: 20vw; } #antic .fig { height: calc(var(--v) * 17); } #ppl .name { top: calc(var(--v) * 40); } #ppl .val { left: calc(var(--gut) - 2px); bottom: auto; top: calc(var(--v) * 28); font-size: 19vw; } #antic .unit { top: calc(calc(var(--v) * 40) + 18vw + 4px); right: auto; font-size: 17px; white-space: nowrap; } #antic .copy { font-size: 14px; bottom: 16px; } #antic .copy h3 { margin-bottom: 3px; } #antic #quant { margin-top: 26px; }
+  .score { left: 64vw; right: 40px; bottom: auto; top: calc(var(--v) * 28); font-size: 13px; } .score .small { font-size: 12px; margin-top: 4px; }
+  .ink.hero { top: auto; bottom: 202px; font-size: min(24vw, calc(var(--v) * 17)); }
+  .ink.fin { top: calc(var(--v) * 34); left: 50%; transform: translateX(-50%); font-size: 22vw; } .ink.fin.b { font-size: 24vw; }
+  .ink.hire { top: calc(var(--v) * 8); font-size: 25vw; } .ink.posters { top: calc(var(--v) * 64); }
   .copy, #top .copy { left: var(--gut) !important; right: 44px !important; top: auto !important; bottom: 28px; width: auto; font-size: 16px; }
   .copy h3 { font-size: 16px; } .lead { font-size: 22px; } .copy .btn { margin-top: 10px; }
-  section { --fs: min(24vw, 15svh); } section.long { --fs: min(19vw, 15svh); }
+  section { --fs: min(24vw, calc(var(--v) * 15)); } section.long { --fs: min(19vw, calc(var(--v) * 15)); }
   .unit, .low ~ .unit, .ink:has(.val) ~ .unit { top: calc(var(--top) + var(--fs) * .92 + 8px); bottom: auto; right: 52px; font-size: 20px; max-width: none; }
   section:nth-child(12) .copy.bl { bottom: 122px; }
   .shot { display: none; }
   #quant { width: 100%; margin-top: 32px; } #quant label { font-size: 14px; }
-  .wheel { top: calc(26svh + 130vh); } .wheel img { height: 30svh; } .wheel .land img { height: 19svh; }
+  .wheel { top: calc(calc(var(--v) * 26) + calc(var(--v) * 130)); } .wheel img { height: calc(var(--v) * 30); } .wheel .land img { height: calc(var(--v) * 19); }
   .idx { line-height: 1.7; letter-spacing: -.02em; } .time b { font-size: 13vw; } .time span { font-size: 16px; }
-  .crumb { left: 16vw; right: 18vw; width: auto; top: 36svh; } .cta { top: 42svh; gap: 8px; } .cta .btn { font-size: 15px; padding: 9px 16px 10px; }
+  .crumb { left: 16vw; right: 18vw; width: auto; top: calc(var(--v) * 36); } .cta { top: calc(var(--v) * 42); gap: 8px; } .cta .btn { font-size: 15px; padding: 9px 16px 10px; }
   .cols { grid-template-columns: 1fr 1fr; right: 36px; bottom: 18px; gap: 14px 18px; font-size: 14px; } .cols h3 { font-size: 17px; margin-bottom: 5px; } .cols li { padding: 4px 0 5px; border-width: 1px; }
   .cols > div:nth-child(1), .cols > div:nth-child(3) { grid-column: 1 / -1; } .cols > div:nth-child(2) { grid-column: 1; } .cols .me { grid-column: 2; grid-row: 2; width: 100px; }
 }
-@media (max-width: 760px) and (max-height: 720px) { :root { --top: 43svh; } .fig:not(.f-hub, .f-idx, .f-drop, .f-fin, .f-cookie) { height: 31svh !important; } #antic .fig { height: 17svh !important; } #rating .val { top: 24.5svh !important; } .crumb { display: none; } .cta { top: 22svh; } .f-cookie { left: 58vw; right: 14vw; top: 30svh; height: 11svh; } .copy { font-size: 15px !important; } }
+/* short phones. A class set at load, not a media query: some browsers change the height while you scroll */
+.short:root { --top: calc(var(--v) * 43); }
+:where(.short) .fig:not(.f-hub, .f-idx, .f-drop, .f-fin, .f-cookie) { height: calc(var(--v) * 31) !important; }
+:where(.short) #antic .fig { height: calc(var(--v) * 17) !important; }
+:where(.short) #rating .val { top: calc(var(--v) * 24.5) !important; }
+:where(.short) .crumb { display: none; }
+:where(.short) .cta { top: calc(var(--v) * 22); }
+:where(.short) .f-cookie { left: 58vw; right: 14vw; top: calc(var(--v) * 30); height: calc(var(--v) * 11); }
+:where(.short) .copy { font-size: 15px !important; }
 /* very narrow phones: the intro wraps to one more line */
 @media (max-width: 340px) { .ink.hero { bottom: 228px; } }
 /* a phone held sideways: small type on top, a shorter title under it */
-@media (min-width: 761px) and (max-height: 500px) {
-  section, section.long { --fs: min(26vh, 14vw); } .hero { bottom: 30px; font-size: 23vh; } .low, .ink .name { bottom: 24px; } .low ~ .unit, .ink:has(.val) ~ .unit { bottom: calc(var(--fs) * .8 + 30px); font-size: 17px; }
-  .copy, #top .copy { width: 37vw; font-size: 13px; line-height: 1.25; } .copy h3 { font-size: 16px; margin-bottom: 3px; } .copy.tl { top: 54px; } .copy.br { width: 30vw; } .lead { font-size: 18px; }
-  .copy p + p, .copy .btn, #top .btn { margin-top: 8px; } .copy .btn { font-size: 13px; padding: 6px 14px 7px; } .score { font-size: 15px; } .score .small { font-size: 12px; }
-  #antic .copy { width: 40vw; } #quant { margin: 25px 0 0; width: 100%; } #quant legend { top: -18px; font-size: 11px; } #quant label { padding: 4px 0 5px; font-size: 13px; }
-  .hire { top: 50px; font-size: 20vh; } .cta { top: 124px; } .cta .btn { font-size: 14px; padding: 6px 14px 7px; } .f-cookie { width: 34vh; height: 34vh; } .crumb { width: 34vh; top: 45vh; font-size: 10px; }
-  .cols { bottom: 14px; gap: 28px; grid-template-columns: 1fr 1fr 1.3fr 100px; font-size: 12px; } .cols h3 { font-size: 15px; margin-bottom: 4px; } .cols li { padding: 3px 0 4px; border-width: 1px; }
-}
+:where(.flat) section, :where(.flat) section.long { --fs: min(calc(var(--v) * 26), 14vw); }
+:where(.flat) .hero { bottom: 30px; font-size: calc(var(--v) * 23); }
+:where(.flat) .low, :where(.flat) .ink .name { bottom: 24px; }
+:where(.flat) .low ~ .unit, :where(.flat) .ink:has(.val) ~ .unit { bottom: calc(var(--fs) * .8 + 30px); font-size: 17px; }
+:where(.flat) .copy, :where(.flat) #top .copy { width: 37vw; font-size: 13px; line-height: 1.25; }
+:where(.flat) .copy h3 { font-size: 16px; margin-bottom: 3px; }
+:where(.flat) .copy.tl { top: 54px; }
+:where(.flat) .copy.br { width: 30vw; }
+:where(.flat) .lead { font-size: 18px; }
+:where(.flat) .copy p + p, :where(.flat) .copy .btn, :where(.flat) #top .btn { margin-top: 8px; }
+:where(.flat) .copy .btn { font-size: 13px; padding: 6px 14px 7px; }
+:where(.flat) .score { font-size: 15px; }
+:where(.flat) .score .small { font-size: 12px; }
+:where(.flat) #antic .copy { width: 40vw; }
+:where(.flat) #quant { margin: 25px 0 0; width: 100%; }
+:where(.flat) #quant legend { top: -18px; font-size: 11px; }
+:where(.flat) #quant label { padding: 4px 0 5px; font-size: 13px; }
+:where(.flat) .hire { top: 50px; font-size: calc(var(--v) * 20); }
+:where(.flat) .cta { top: 124px; }
+:where(.flat) .cta .btn { font-size: 14px; padding: 6px 14px 7px; }
+:where(.flat) .f-cookie { width: calc(var(--v) * 34); height: calc(var(--v) * 34); }
+:where(.flat) .crumb { width: calc(var(--v) * 34); top: calc(var(--v) * 45); font-size: 10px; }
+:where(.flat) .cols { bottom: 14px; gap: 28px; grid-template-columns: 1fr 1fr 1.3fr 100px; font-size: 12px; }
+:where(.flat) .cols h3 { font-size: 15px; margin-bottom: 4px; }
+:where(.flat) .cols li { padding: 3px 0 4px; border-width: 1px; }

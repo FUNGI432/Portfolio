@@ -103,16 +103,25 @@ const mushroom = (n) => lathe(n, capAndStem, 0.98, 0.055, (u) => {
   return [s[0] + Math.cos(a) * q, s[1] + Math.sin(a) * q, (R() - 0.5) * 0.1, -1.8];
 });
 
-// one signal at four precisions: levels = steps in height, cols = steps in time (0 = smooth)
-const wave = (levels, cols) => (n) => cloud(n, () => {
-  for (;;) {
-    const x = R() * 2 - 1, y = R();
-    const xs = cols ? (Math.floor(((x + 1) / 2) * cols) + 0.5) / cols * 2 - 1 : x;
-    let v = 0.5 + 0.3 * Math.sin(xs * 4.2 + 0.6) + 0.17 * Math.sin(xs * 9.5);
-    if (levels) v = Math.max(1, Math.round(v * levels)) / levels;
-    if (y < v) return [x, y * 1.15 - 0.58, (R() - 0.5) * 0.3];
-  }
-}, 1, 0.6, 0.048);
+// a small neural network, whole and rounded. Links are the weights: rounded, they climb in steps. Dots are the activations: rounded, they turn square.
+// The same point sits in the same link or dot in all four, so one melts straight into the next.
+const DOTS = [[-0.84, 0.3], [-0.84, -0.3], [0, 0.46], [0, 0], [0, -0.46], [0.84, 0.3], [0.84, -0.3]];
+const LINKS = DOTS.flatMap((a, i) => DOTS.flatMap((b, j) => (b[0] > a[0] && b[0] - a[0] < 1 ? [[i, j]] : [])));
+const ALONG = LINKS.flatMap(([i, j], k) => Array(Math.round((Math.abs(DOTS[j][0] - DOTS[i][0]) + Math.abs(DOTS[j][1] - DOTS[i][1])) * 50)).fill(k)); // a longer link gets more ink
+const net = (weights, activations) => (n) => {
+  const at = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+  return cloud(n, (u, i) => {
+    const p = at(i, 1), q = at(i, 2) - 0.5, z = (at(i, 3) - 0.5) * 0.12;
+    if (at(i, 5) < 0.6) {
+      const [c, d] = LINKS[ALONG[Math.floor(at(i, 6) * ALONG.length)]].map((k) => DOTS[k]), dx = d[0] - c[0], dy = d[1] - c[1], steps = Math.max(1, Math.round(Math.abs(dy) / 0.24));
+      const stair = Math.floor(p * steps), t = p * steps - stair, riser = at(i, 4) < Math.abs(dy) / (Math.abs(dy) + dx); // each step: a flat part, and an upright in its middle
+      if (!weights) return [c[0] + dx * p, c[1] + dy * p + q * 0.036, z];
+      return riser ? [c[0] + (dx * (stair + 0.5)) / steps + q * 0.036, c[1] + (dy * (stair + t)) / steps, z] : [c[0] + dx * p, c[1] + (dy * (stair + (t > 0.5 ? 1 : 0))) / steps + q * 0.036, z];
+    }
+    const [x, y] = DOTS[Math.floor(at(i, 6) * DOTS.length)], a = p * TAU, r = Math.sqrt(at(i, 2)) * 0.15, square = activations ? 0.95 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) : 1;
+    return [x + Math.cos(a) * r * square, y + Math.sin(a) * r * square, z, 2.4]; // fewer points, so each counts for more
+  }, 1, 0.64, 0.036);
+};
 
 const star = (n) => cloud(n, () => {
   for (;;) {
@@ -164,7 +173,7 @@ function normalise(s) {
   return s;
 }
 
-const BUILD = { logo: mark(true), revorra, planet, car, rings, bulb, wave0: wave(0, 0), wave1: wave(14, 0), wave2: wave(7, 14), wave3: wave(5, 9), star, drop, mushroom, cookie };
+const BUILD = { logo: mark(true), revorra, planet, car, rings, bulb, net0: net(0, 0), net1: net(1, 0), net2: net(0, 1), net3: net(1, 1), star, drop, mushroom, cookie };
 
 export const SHAPES = Object.keys(BUILD).length;
 // The loader: the UM of the mark, and the bubbles it is made of. Per point: its bubble's centre, and its place inside that bubble.
