@@ -5,7 +5,7 @@ import { textField } from "./sdf.js";
 
 const POINTS_VS = `#version 300 es
 in vec4 aA, aB, aR;
-uniform float uM, uT, uForm, uPix, uWater, uDrip;
+uniform float uM, uT, uForm, uFly, uPix, uWater, uDrip;
 uniform vec2 uRes;
 uniform vec4 uBA, uBB, uMouse;          // box: centre x, y, scale, splat radius (css px) · mouse: x, y, energy
 uniform vec3 uRA, uRB;
@@ -26,7 +26,7 @@ void main(){
   float size = mix(uBA.w * pa, uBB.w * pb, m), w = mix(aA.w, aB.w, m);
 
   // between two shapes the ink travels as drops: every point belongs to one of 40
-  float fly = sin(m * 3.14159);
+  float fly = sin(m * 3.14159) * uFly;                    // uFly 0: the ink stays put and only changes form
   float id = floor(aR.y * 40.), ang = h(id) * TAU + uT * .15, rad = (.12 + .5 * h(id + 7.)) * min(uRes.x, uRes.y);
   float dropR = 6. + 26. * h(id + 3.) * h(id + 5.);
   vec2 to = ca + vec2(cos(ang), sin(ang)) * rad + vec2(cos(aR.z * TAU), sin(aR.z * TAU)) * sqrt(aR.w) * dropR;
@@ -183,7 +183,7 @@ export function createInk(canvas, shapes, count) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, fw, fh);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-      gl.uniform1f(u.uM, s.m); gl.uniform1f(u.uT, s.t); gl.uniform1f(u.uForm, s.form ?? -1); gl.uniform1f(u.uPix, pix);
+      gl.uniform1f(u.uM, s.m); gl.uniform1f(u.uT, s.t); gl.uniform1f(u.uForm, s.form ?? -1); gl.uniform1f(u.uFly, s.fly ?? 1); gl.uniform1f(u.uPix, pix);
       gl.uniform1f(u.uWater, s.water); gl.uniform1f(u.uDrip, s.drip); gl.uniform2f(u.uRes, W, H);
       gl.uniform4fv(u.uBA, s.a.box); gl.uniform4fv(u.uBB, s.b.box); gl.uniform3fv(u.uRA, s.a.rot); gl.uniform3fv(u.uRB, s.b.rot);
       gl.uniform4fv(u.uMouse, s.mouse);
