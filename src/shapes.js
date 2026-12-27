@@ -54,15 +54,6 @@ function perigee(n) {
     if (x.isPointInPath(p, a, b)) return [(a - 600) / 294.5, (449.5 - b) / 294.5, (R() - 0.5) * 0.14]; } }, 0.69, 1, 0.04);
 }
 
-// Perigee's flight path: a planet, two turns winding in to it, and the craft at the end of them
-function approach(n) {
-  return cloud(n, (u) => {
-    if (u < 0.55) for (;;) { const y = R() * 2 - 1, q = Math.sqrt(1 - y * y); if (R() < q) { const [x, z] = round(q); return [x * 0.42, y * 0.42, z * 0.42, 2.4]; } }
-    const line = u < 0.96, t = line ? Math.sqrt(R()) : 0, a = t * TAU * 2, r = 0.66 + t * 0.42, q = ball(), s = line ? 0.012 : 0.07;
-    return [Math.cos(a) * r + q[0] * s, q[1] * s, Math.sin(a) * r + q[2] * s, line ? 1.9 : 2.4];
-  }, 1.1, 0.68, 0.042);
-}
-
 // TitanTech's own hero: a banded planet with an orbit and small moons
 function planet(n) {
   return cloud(n, (u) => {
@@ -190,7 +181,7 @@ function normalise(s) {
   return s;
 }
 
-const BUILD = { logo: mark(true), revorra, planet, car, perigee, approach, rings, bulb, net0: net(0, 0), net1: net(1, 0), net2: net(0, 1), net3: net(1, 1), star, drop, mushroom, cookie };
+const BUILD = { logo: mark(true), revorra, planet, car, perigee, rings, bulb, net0: net(0, 0), net1: net(1, 0), net2: net(0, 1), net3: net(1, 1), star, drop, mushroom, cookie };
 
 export const SHAPES = Object.keys(BUILD).length;
 // The loader: the UM of the mark, and the bubbles it is made of. Per point: its bubble's centre, and its place inside that bubble.
