@@ -45,12 +45,13 @@ section:first-child { visibility: visible; }
 .gl .ink { opacity: 0; }
 /* a name bottom left and a live number beside it */
 .ink:has(.val) { inset: 0; } .ink .name { position: absolute; left: calc(var(--gut) - 4px); bottom: 40px; font-size: var(--fs); } .ink .val { position: absolute; }
-#ppl .val { left: 57vw; bottom: 84px; font-size: min(calc(var(--v) * 27), 13.5vw); } #rating .val { right: 17vw; top: calc(var(--v) * 47); transform: translateY(-50%); font-size: min(calc(var(--v) * 30), 15vw); }
+#ppl .val { left: 57vw; bottom: 84px; font-size: min(calc(var(--v) * 27), 13.5vw); } #days .val { left: 69vw; top: calc(var(--v) * 47); transform: translate(-54%, -50%); font-size: min(calc(var(--v) * 22), 12vw); } #rating .val { right: 17vw; top: calc(var(--v) * 47); transform: translateY(-50%); font-size: min(calc(var(--v) * 30), 15vw); }
 .ink .ln { display: block; width: fit-content; }
 .hero { left: calc(var(--gut) - 4px); bottom: 58px; font-size: min(calc(var(--v) * 29), 15vw); line-height: .84; }
 section { --fs: min(calc(var(--v) * 44), 19.5vw); } section.long { --fs: min(calc(var(--v) * 36), 14.6vw); }
 .num { font-size: var(--fs); }
 .low { left: calc(var(--gut) - 4px); bottom: 40px; }
+#perigee .low { bottom: 72px; } #perigee .unit { bottom: calc(var(--fs) * .8 + 78px); } /* room for the tail of the g */
 .posters { left: calc(var(--gut) - 4px); bottom: 36px; font-size: min(calc(var(--v) * 25), 12vw); }
 .fin { left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: min(calc(var(--v) * 46), 19vw); }
 .fin.b { font-size: min(calc(var(--v) * 34), 17vw); line-height: .84; }
@@ -146,7 +147,7 @@ html:not(.gl) .fin.b { display: none; }
   .f-drop { left: calc(50% - 12px); right: auto; width: 24px; height: 24px; top: calc(50% - 12px); } .f-cookie { left: 24vw; right: 24vw; top: calc(var(--v) * 20); height: calc(var(--v) * 15); }
   .f-fin { left: 4vw; right: 4vw; top: calc(var(--v) * 18); height: calc(var(--v) * 50); }
   .ink.num { left: calc(var(--gut) - 2px); right: auto; top: var(--top); bottom: auto; transform: none; font-size: var(--fs); }
-  .ink .name { left: calc(var(--gut) - 2px); top: var(--top); bottom: auto; } #rating .val { left: 50%; right: auto; top: calc(var(--v) * 28); transform: translate(-56%, -50%); font-size: 23vw; }
+  .ink .name { left: calc(var(--gut) - 2px); top: var(--top); bottom: auto; } #rating .val, #days .val { left: 50%; right: auto; top: calc(var(--v) * 28); transform: translate(-56%, -50%); font-size: 23vw; }
   #antic { --fs: 20vw; } #antic .fig { height: calc(var(--v) * 17); } #ppl .name { top: calc(var(--v) * 40); } #ppl .val { left: calc(var(--gut) - 2px); bottom: auto; top: calc(var(--v) * 28); font-size: 19vw; } #antic .unit { top: calc(calc(var(--v) * 40) + 18vw + 4px); right: auto; font-size: 17px; white-space: nowrap; } #antic .copy { font-size: 14px; bottom: 16px; } #antic .copy h3 { margin-bottom: 3px; } #antic #quant { margin-top: 26px; }
   .score { left: 64vw; right: 40px; bottom: auto; top: calc(var(--v) * 28); font-size: 13px; } .score .small { font-size: 12px; margin-top: 4px; }
   .ink.hero { top: auto; bottom: 202px; font-size: min(24vw, calc(var(--v) * 17)); }
@@ -156,7 +157,8 @@ html:not(.gl) .fin.b { display: none; }
   .copy h3 { font-size: 16px; } .lead { font-size: 22px; } .copy .btn { margin-top: 10px; }
   section { --fs: min(24vw, calc(var(--v) * 15)); } section.long { --fs: min(19vw, calc(var(--v) * 15)); }
   .unit, .low ~ .unit, .ink:has(.val) ~ .unit { top: calc(var(--top) + var(--fs) * .92 + 8px); bottom: auto; right: 52px; font-size: 20px; max-width: none; }
-  section:nth-child(12) .copy.bl { bottom: 122px; }
+  section:nth-child(14) .copy.bl { bottom: 122px; }
+  #perigee .low { bottom: auto; } #perigee .unit { bottom: auto; top: calc(var(--top) + var(--fs) * 1.02 + 8px); } #days .val { left: 47vw; transform: translate(-54%, -50%); font-size: 17vw; }
   .shot { display: none; }
   #quant { width: 100%; margin-top: 32px; } #quant label { font-size: 14px; }
   .wheel { top: calc(calc(var(--v) * 26) + calc(var(--v) * 130)); } .wheel img { height: calc(var(--v) * 30); } .wheel .land img { height: calc(var(--v) * 19); }
@@ -169,7 +171,7 @@ html:not(.gl) .fin.b { display: none; }
 .short:root { --top: calc(var(--v) * 43); }
 :where(.short) .fig:not(.f-hub, .f-idx, .f-drop, .f-fin, .f-cookie) { height: calc(var(--v) * 31) !important; }
 :where(.short) #antic .fig { height: calc(var(--v) * 17) !important; }
-:where(.short) #rating .val { top: calc(var(--v) * 24.5) !important; }
+:where(.short) :is(#rating, #days) .val { top: calc(var(--v) * 24.5) !important; }
 :where(.short) .crumb { display: none; }
 :where(.short) .cta { top: calc(var(--v) * 22); }
 :where(.short) .f-cookie { left: 58vw; right: 14vw; top: calc(var(--v) * 30); height: calc(var(--v) * 11); }
@@ -180,6 +182,7 @@ html:not(.gl) .fin.b { display: none; }
 :where(.flat) section, :where(.flat) section.long { --fs: min(calc(var(--v) * 26), 14vw); }
 :where(.flat) .hero { bottom: 30px; font-size: calc(var(--v) * 23); }
 :where(.flat) .low, :where(.flat) .ink .name { bottom: 24px; }
+.flat #perigee .low { bottom: 34px; } .flat #perigee .unit { bottom: calc(var(--fs) * .8 + 40px); }
 :where(.flat) .low ~ .unit, :where(.flat) .ink:has(.val) ~ .unit { bottom: calc(var(--fs) * .8 + 30px); font-size: 17px; }
 :where(.flat) .copy, :where(.flat) #top .copy { width: 37vw; font-size: 13px; line-height: 1.25; }
 :where(.flat) .copy h3 { font-size: 16px; margin-bottom: 3px; }

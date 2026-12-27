@@ -46,6 +46,23 @@ async function revorra(n) {
   }, 1, 0.9, 0.04);
 }
 
+// Perigee's mark, the same path as its site uses
+const PERIGEE = "M398 277.5A12.5 12.5 0 0 1 416.8 266.7L529.5 331.5V168A12.5 12.5 0 0 1 548.3 157.2L793.3 298.4A17 17 0 0 1 801.8 313.1V505.5A17 17 0 0 1 793.3 520.2L614.8 622.5V590A132.5 132.5 0 0 1 747.3 457.3V427.8A132.5 132.5 0 0 1 614.8 295H585.3A132.5 132.5 0 0 1 452.8 427.8V457.3A132.5 132.5 0 0 1 585.3 590V736A7.5 7.5 0 0 1 574 742.5L406.5 645.8A17 17 0 0 1 398 631.1Z";
+function perigee(n) {
+  const x = document.createElement("canvas").getContext("2d"), p = new Path2D(PERIGEE); let j = 0;
+  return cloud(n, () => { for (;;) { j++; const a = 398 + ((j * 0.7548777) % 1) * 404, b = 155 + ((j * 0.5698403) % 1) * 589; // evenly spread, so the straight edges stay straight
+    if (x.isPointInPath(p, a, b)) return [(a - 600) / 294.5, (449.5 - b) / 294.5, (R() - 0.5) * 0.14]; } }, 0.69, 1, 0.04);
+}
+
+// Perigee's flight path: a planet, two turns winding in to it, and the craft at the end of them
+function approach(n) {
+  return cloud(n, (u) => {
+    if (u < 0.55) for (;;) { const y = R() * 2 - 1, q = Math.sqrt(1 - y * y); if (R() < q) { const [x, z] = round(q); return [x * 0.42, y * 0.42, z * 0.42, 2.4]; } }
+    const line = u < 0.96, t = line ? Math.sqrt(R()) : 0, a = t * TAU * 2, r = 0.66 + t * 0.42, q = ball(), s = line ? 0.012 : 0.07;
+    return [Math.cos(a) * r + q[0] * s, q[1] * s, Math.sin(a) * r + q[2] * s, line ? 1.9 : 2.4];
+  }, 1.1, 0.68, 0.042);
+}
+
 // TitanTech's own hero: a banded planet with an orbit and small moons
 function planet(n) {
   return cloud(n, (u) => {
@@ -173,7 +190,7 @@ function normalise(s) {
   return s;
 }
 
-const BUILD = { logo: mark(true), revorra, planet, car, rings, bulb, net0: net(0, 0), net1: net(1, 0), net2: net(0, 1), net3: net(1, 1), star, drop, mushroom, cookie };
+const BUILD = { logo: mark(true), revorra, planet, car, perigee, approach, rings, bulb, net0: net(0, 0), net1: net(1, 0), net2: net(0, 1), net3: net(1, 1), star, drop, mushroom, cookie };
 
 export const SHAPES = Object.keys(BUILD).length;
 // The loader: the UM of the mark, and the bubbles it is made of. Per point: its bubble's centre, and its place inside that bubble.

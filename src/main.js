@@ -13,7 +13,7 @@ const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches, SMALL = 
 
 const scenes = $$("section").map((el) => ({ el, name: el.dataset.name, shape: el.dataset.shape, fig: $(".fig", el), ink: $(".ink", el), tex: null, dirty: true }));
 const holds = scenes.map((s) => +s.el.dataset.hold), START = starts(holds), TOTAL = START.at(-1) + holds.at(-1);
-const [QUANT, WHEEL, RATING, INDEX, TIME, ABOUT] = [2, 7, 8, 9, 10, 11];
+const [QUANT, DAYS, WHEEL, RATING, INDEX, TIME, ABOUT] = [2, 6, 9, 10, 11, 12, 13];
 
 // ---- content that is easier to write once -------------------------------------------------------------------------
 scenes.forEach((s, i) => {
@@ -26,12 +26,12 @@ const STEP = 18;
 $("#wheel").innerHTML = POSTERS.map(([f, alt, land], i) => `<div style="transform:rotate(${i * STEP}deg) translateY(calc(var(--v) * -130))"><span class="${land ? "land" : ""}"><img src="/posters/${f}.webp" alt="${alt}" decoding="async"></span></div>`).join("");
 const plates = $$("#wheel span"), rowsL = $$(".idx .l li"), rowsR = $$(".idx .r li"), marks = $$("#time li");
 
-const label = $("#rating .val"), OTHERS = $$(".score b");
+const label = $("#rating .val"), days = $("#days .val"), OTHERS = $$(".score b");
 // perplexity against the unquantised control, from the paper's results table: Pythia, OPT, Qwen
 const PAPER = [["+0%", "+0%", "+0%"], ["+0.4%", "+0.3%", "+42%"], ["+106%", "+3.9%", "+100%"], ["+107%", "+4.3%", "+105%"]];
 
 // ---- state ---------------------------------------------------------------------------------------------------------
-const state = { form: 0, glide: 0, intro: 0, flood: 0, burst: 0, about: 0, wheel: 0, pan: 0, q: 1 };
+const state = { near: 0, form: 0, glide: 0, intro: 0, flood: 0, burst: 0, about: 0, wheel: 0, pan: 0, q: 1 };
 const mouse = { x: -999, y: -999, e: 0, nx: 0, ny: 0 };
 let W, H, C, ink, tl, ctx, here = locate(0, holds), tail = 0, aside, quant = { from: 0, to: 0, tex: [] }, human = null;
 
@@ -50,7 +50,7 @@ function lettering(i) {
   if (!s?.ink) return ink.none;
   if (i === QUANT && quant.tex[quant.to]) return quant.tex[quant.to];
   if (i === ABOUT && state.about >= 1) return (human ??= ink.type(lines($("#human"))));
-  if (s.dirty) { s.tex = ink.type(lines(s.ink), s.tex, i === RATING && label.textContent !== "2217" ? 60000 : undefined); s.dirty = false; }
+  if (s.dirty) { s.tex = ink.type(lines(s.ink), s.tex, (i === RATING && label.textContent !== "2217") || (i === DAYS && here.f === 0) ? 60000 : undefined); s.dirty = false; }
   return s.tex;
 }
 
@@ -87,6 +87,9 @@ function timeline() {
   const count = { v: 0 };
   tl.fromTo(count, { v: 1200 }, { v: 2217, duration: 0.75, ease: "power2.out", onUpdate: () => { const t = String(Math.round(count.v)); if (label.textContent !== t) { label.textContent = t; scenes[RATING].dirty = true; } } }, START[RATING] - 0.5);
 
+  // Perigee: the planet comes closer as the days run down
+  tl.fromTo(state, { near: 0 }, { near: 1, duration: holds[DAYS] - 0.3, onUpdate: () => { const t = String(Math.round(42 * (1 - state.near))); if (days.textContent !== t) { days.textContent = t; scenes[DAYS].dirty = true; } } }, START[DAYS] + 0.1);
+
   tl.fromTo(state, { wheel: 32 }, { wheel: -(POSTERS.length - 1) * STEP - 6, duration: holds[WHEEL] + 0.7 }, START[WHEEL] - 0.35);
   const list = $(".idx"), rowH = rowsL[0].offsetHeight;
   aside = parting(capAndStem, { r: scenes[INDEX].box[3] / 2, row: rowH, pad: Math.max(rowH * 0.36, 14), rest: 10 });
@@ -109,6 +112,8 @@ const TURN = {
   um: () => [0, 0, 0],
   planet: (t) => [t * 0.25, 0.3 + mouse.ny * 0.2, -0.22],
   revorra: (t) => [Math.sin(t * 0.5) * 0.2 + mouse.nx * 0.35, mouse.ny * 0.22, 0],
+  perigee: (t) => [Math.sin(t * 0.5) * 0.3 + mouse.nx * 0.35, mouse.ny * 0.22, 0],
+  approach: (t) => [t * 0.12 + state.near * 4, 0.42 + mouse.ny * 0.2, -0.3],
   car: (t) => [Math.sin(t * 0.4) * 0.16 + mouse.nx * 0.25, 0.03, 0],
   rings: (t) => [t * 0.3, 0.32 + mouse.ny * 0.3, 0.2],
   bulb: (t) => [Math.sin(t * 0.6) * 0.35, 0.06, Math.sin(t * 0.8) * 0.05],
@@ -119,7 +124,7 @@ const TURN = {
 };
 const shapes = {};
 function body(name, i, t) {
-  const s = shapes[name], b = scenes[i].box, k = Math.min(b[2] / (2 * s.w), b[3] / (2 * s.h));
+  const s = shapes[name], b = scenes[i].box, k = Math.min(b[2] / (2 * s.w), b[3] / (2 * s.h)) * (name === "approach" ? 0.8 + state.near * (W < H ? 0.3 : 0.6) : 1);
   return { shape: name, box: [b[0], b[1], k, s.r * k], rot: (TURN[name] ?? (() => [Math.sin(t * 0.4) * 0.22 + mouse.nx * 0.25, 0.05, 0]))(t) };
 }
 const shapeOf = (i) => (i === QUANT ? `net${quant.to}` : scenes[i].shape);
